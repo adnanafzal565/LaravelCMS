@@ -1,13 +1,18 @@
 @extends ("theme::layouts/app")
 @section ("title", $project->name)
 
-@section ("main")
+@section ("content")
 
-  <div class="container py-5">
-    <div id="pm-root">
-      <p class="text-muted">Loading…</p>
+    <div class="container" style="margin-top: 30px;
+      margin-bottom: 30px;">
+        <div class="row">
+            <div class="col-12">
+                <div id="pm-root">
+                  <p class="text-muted">Loading…</p>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
 
   @php
     $config = [
@@ -23,7 +28,7 @@
     window.PM_CONFIG = JSON.parse(document.getElementById("pm-config").value);
   </script>
 
-  <script type="text/babel" src="{{ asset('components/ProjectManagement.js') }}"></script>
+    <script type="text/babel" src="{{ asset('/themes/' . active_theme() . '/components/ProjectManagement.js') }}"></script>
 
   <script type="text/babel">
     ReactDOM.createRoot(document.getElementById('pm-root')).render(<ProjectManagement />);
