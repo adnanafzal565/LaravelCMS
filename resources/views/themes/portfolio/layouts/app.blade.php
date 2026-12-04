@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="{{ data_get($site, 'site.language', 'en') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title', data_get($site, 'site.name', config('app.name')) . ' | ' . data_get($site, 'site.tagline', ''))</title>
+    <meta name="description" content="{{ data_get($site, 'site.meta_description', '') }}">
+    <meta name="theme-color" content="#FFFFFF">
+    <link rel="stylesheet" href="{{ asset('themes/' . active_theme() . '/css/home.css') }}">
+    @stack('head')
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    @include('theme::partials.header')
+
+    <main id="main">
+        @yield('content')
+    </main>
+
+    @include('theme::partials.footer')
+
+    <script src="{{ asset('themes/' . active_theme() . '/js/home.js') }}" defer></script>
+    @stack('scripts')
+</body>
+</html>

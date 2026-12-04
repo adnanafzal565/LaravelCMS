@@ -49,5 +49,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::addNamespace('theme', resource_path('views/themes/' . active_theme()));
+        View::share('site', \App\Support\SiteData::all());
     }
 }

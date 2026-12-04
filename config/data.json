@@ -1,0 +1,254 @@
+{
+  "site": {
+    "name": "Adnan Tech",
+    "tagline": "Custom software for businesses that run on it",
+    "meta_description": "Adnan Tech builds web applications, APIs and business software with Laravel, Node.js and modern JavaScript. Reliable, maintainable and built around how your business works.",
+    "language": "en",
+    "logo": { "mark": "A", "text": "Adnan Tech", "image": "" }
+  },
+
+  "developer": {
+    "name": "Adnan Afzal",
+    "role": "Software Developer",
+    "photo": ""
+  },
+
+  "contact": {
+    "email": "adnanafzal565@gmail.com",
+    "phone": "",
+    "location": "Lahore, Pakistan",
+    "availability": "Currently taking on new projects",
+    "response_time": "Replies within one business day",
+    "social": [
+      { "label": "GitHub", "url": "https://github.com/adnanafzal565" },
+      { "label": "LinkedIn", "url": "https://www.linkedin.com/in/adnan-afzal-88612110a/" },
+      { "label": "YouTube", "url": "https://www.youtube.com/c/AdnanAfzal565" }
+    ]
+  },
+
+  "navigation": {
+    "links": [
+      { "label": "Home", "url": "/#home" },
+      { "label": "About", "url": "/#about" },
+      { "label": "Services", "url": "/#services" },
+      { "label": "Blog", "url": "https://blog.adnan-tech.com/" },
+      { "label": "Contact", "url": "/#contact" }
+    ],
+    "button": { "label": "Start a project", "url": "/#contact" }
+  },
+
+  "hero": {
+    "heading": "Web developer building reliable websites.",
+    "intro": "I'm Adnan Afzal, a web developer. I build websites, web applications and APIs that solve real business problems, and I write them so they stay easy to maintain long after launch.",
+    "primary_button": { "label": "Discuss your project", "url": "/#contact" },
+    "secondary_button": { "label": "View my work", "url": "/#portfolio" },
+    "points": [
+      "Clear scope and honest estimates",
+      "Support after launch"
+    ],
+    "photo": {
+      "image": "https://adnan-tech.com/storage/files/2026/6b122d8899cf1.jpg",
+      "alt": "Adnan Afzal, web developer",
+      "caption": "Adnan Afzal, Lahore"
+    },
+    "visual": {
+      "url": "yourbusiness.com/dashboard",
+      "heading": "Orders",
+      "nav": ["Overview", "Orders", "Customers", "Reports"],
+      "active_nav": "Orders",
+      "rows": [
+        { "title": "Order #1042", "detail": "Wireless keyboard", "status": "Shipped", "tone": "ok" },
+        { "title": "Order #1043", "detail": "Standing desk", "status": "Processing", "tone": "info" },
+        { "title": "Order #1044", "detail": "Monitor arm", "status": "Awaiting payment", "tone": "warn" },
+        { "title": "Order #1045", "detail": "USB-C dock", "status": "Shipped", "tone": "ok" }
+      ],
+      "badges": [
+        { "label": "Mobile", "value": "Ready" },
+        { "label": "Backups", "value": "Daily" }
+      ]
+    }
+  },
+
+  "stats": {
+    "items": [
+      { "value": "09+", "label": "Years of experience" },
+      { "value": "300+", "label": "Projects completed" },
+      { "value": "08+", "label": "Technologies used" },
+      { "value": "37+", "label": "Clients served" }
+    ]
+  },
+
+  "about": {
+    "title": "A developer who starts with your problem, not the technology",
+    "paragraphs": [
+      "Most software projects go wrong before any code is written: the requirements were never fully understood. I begin every project by learning how your business operates, where time is lost and what a good result looks like.",
+      "From there I build the simplest solution that solves the problem properly. I write code that other developers can read and extend, I keep you informed in plain language, and I hand over software you are not locked into."
+    ],
+    "principles": [
+      { "title": "Understand first", "text": "Requirements are clarified in writing before development starts, so there are no surprises later." },
+      { "title": "Practical solutions", "text": "I choose proven tools that suit the problem rather than whatever is fashionable." },
+      { "title": "Maintainable code", "text": "Consistent structure, tests where they matter and documentation you can actually use." },
+      { "title": "Hard problems welcome", "text": "Performance issues, legacy code and awkward integrations are part of the job." }
+    ],
+    "photo_caption": "Based in Lahore, working with clients remotely"
+  },
+
+  "skills": {
+    "title": "Technologies I work with",
+    "intro": "A focused toolset I use daily. I'll recommend what fits your project, not what is on this list.",
+    "categories": [
+      { "name": "Backend", "items": ["PHP", "Node.js", "Python", "C"] },
+      { "name": "Frameworks", "items": ["Laravel", "Express"] },
+      { "name": "Frontend", "items": ["JavaScript", "Vue.js", "React", "HTML & CSS", "Tailwind CSS"] },
+      { "name": "Databases", "items": ["MySQL", "PostgreSQL", "MongoDB", "Redis"] },
+      { "name": "Tools & infrastructure", "items": ["Git", "Linux", "Nginx", "REST APIs"] }
+    ]
+  },
+
+  "services": {
+    "title": "How I can help",
+    "intro": "Whether you need something built from scratch or an existing system fixed, these are the problems I solve most often.",
+    "items": [
+      { "title": "Custom software development", "text": "Software designed around your workflow, so your team stops adapting to tools that don't quite fit.", "url": "/#contact" },
+      { "title": "Web application development", "text": "Fast, secure web apps with dashboards, user roles and reporting your business can depend on.", "url": "/#contact" },
+      { "title": "API development and integration", "text": "Connect your systems, payment providers and third-party services so data moves without manual re-entry.", "url": "/#contact" },
+      { "title": "Business process automation", "text": "Replace repetitive spreadsheet and email work with automated, auditable workflows.", "url": "/#contact" },
+      { "title": "Database design and optimization", "text": "Sound data models and tuned queries that keep your application quick as it grows.", "url": "/#contact" },
+      { "title": "Maintenance and support", "text": "Bug fixes, upgrades and improvements for applications that already exist, including ones I didn't build.", "url": "/#contact" }
+    ]
+  },
+
+  "projects": {
+    "title": "Selected work",
+    "intro": "A sample of the systems I've designed and built. Sample entries below: replace them with your own projects.",
+    "button": { "label": "Discuss a similar project", "url": "/#contact" },
+    "items": [
+      {
+        "name": "Order and inventory platform",
+        "category": "Web application",
+        "description": "Replaced a spreadsheet-based process with a system that tracks stock, orders and invoices in one place.",
+        "technologies": ["Laravel", "MySQL", "Vue.js"],
+        "image": "images/projects/project-1.jpg",
+        "url": "#",
+        "link_label": "Read case study",
+        "featured": true
+      },
+      {
+        "name": "Bulk email campaign tool",
+        "category": "Business automation",
+        "description": "Imports contacts, personalizes templates and tracks every message sent.",
+        "technologies": ["Laravel", "React", "MySQL"],
+        "image": "images/projects/project-2.jpg",
+        "url": "#",
+        "link_label": "Read case study"
+      },
+      {
+        "name": "Partner integration API",
+        "category": "API development",
+        "description": "A secure REST API that lets partners sync products and orders automatically.",
+        "technologies": ["PHP", "REST", "Redis"],
+        "image": "images/projects/project-3.jpg",
+        "url": "#",
+        "link_label": "Read case study"
+      }
+    ]
+  },
+
+  "experience": {
+    "title": "Experience",
+    "intro": "Nine years of building web applications, from freelance client sites to a company's flagship product.",
+    "items": [
+      {
+        "company": "Data Verticals, Lahore",
+        "role": "Senior Laravel Developer",
+        "duration": "July 2025 – Present",
+        "description": "Meet with clients to gather requirements, then build and maintain their websites and provide APIs for mobile app developers."
+      },
+      {
+        "company": "Servisys.co, Lahore",
+        "role": "Senior Laravel Developer",
+        "duration": "December 2020 – June 2025",
+        "description": "Developed and maintained the company's flagship product."
+      },
+      {
+        "company": "StepInnSolution, Lahore",
+        "role": "Full Stack Web Developer",
+        "duration": "July 2020 – November 2020",
+        "description": "Built multiple client websites and provided APIs for the mobile app team."
+      },
+      {
+        "company": "Self-employed, Lahore",
+        "role": "Laravel Developer (Freelance)",
+        "duration": "July 2018 – June 2020",
+        "description": "Worked directly with clients to gather requirements and build their websites."
+      },
+      {
+        "company": "TV2U, Lahore",
+        "role": "Android Engineer",
+        "duration": "June 2017 – July 2018",
+        "description": "Developed the company's Android app, featuring live video streaming, radio and EPG services."
+      }
+    ]
+  },
+
+  "products": {
+    "title": "Products from Adnan Tech",
+    "intro": "Software I've built for businesses that want something ready to use.",
+    "items": [
+      {
+        "name": "BusinessOS",
+        "tagline": "Run day-to-day operations from one system",
+        "description": "A business management platform that brings your operational workflows together, so you spend less time switching between tools.",
+        "features": ["Modules you can switch on as needed", "Role-based access for your team", "Reports and exports", "Yours to host and customize"],
+        "image": "images/products/businessos.jpg",
+        "url": "#",
+        "link_label": "Explore BusinessOS",
+        "featured": true
+      }
+    ]
+  },
+
+  "testimonials": {
+    "title": "What clients say",
+    "intro": "",
+    "_example": { "quote": "Client feedback goes here.", "name": "Client name", "role": "Job title", "company": "Company", "photo": "" },
+    "items": []
+  },
+
+  "blog": {
+    "title": "From the blog",
+    "intro": "Practical write-ups from real projects. Sample entries below: replace them with your own articles.",
+    "button": { "label": "All articles", "url": "/blog" },
+    "items": [
+      { "title": "Designing a Laravel application that is easy to maintain", "excerpt": "Structure choices that keep a codebase readable as the team and the feature list grow.", "date": "2026-11-01", "image": "images/blog/post-1.jpg", "url": "/blog" },
+      { "title": "Moving a business off spreadsheets: where to start", "excerpt": "How to decide what to automate first and what to leave alone.", "date": "2026-10-12", "image": "images/blog/post-2.jpg", "url": "/blog" },
+      { "title": "Five database mistakes that slow applications down", "excerpt": "Common indexing and query problems, and how to find them.", "date": "2026-09-20", "image": "images/blog/post-3.jpg", "url": "/blog" }
+    ]
+  },
+
+  "contact_section": {
+    "title": "Tell me about your project",
+    "intro": "A few sentences on what you need is enough to start. I'll reply with questions or a suggested next step.",
+    "form_action": "",
+    "note": "I read every message myself."
+  },
+
+  "cta": {
+    "title": "Have something in mind?",
+    "text": "Whether it's a new application, an integration or a system that needs fixing, let's talk about what you're trying to achieve.",
+    "button": { "label": "Discuss your project", "url": "/#contact" },
+    "secondary": { "label": "Or email me directly", "url": "mailto:adnanafzal565@gmail.com" }
+  },
+
+  "footer": {
+    "description": "Adnan Tech designs and builds reliable software for businesses: web applications, APIs and automation.",
+    "columns": [
+      { "title": "Explore", "links": [
+        { "label": "About", "url": "/#about" },
+        { "label": "Services", "url": "/#services" },
+        { "label": "Blog", "url": "https://blog.adnan-tech.com/" }
+      ] }
+    ],
+    "copyright": "Adnan Tech. All rights reserved."
+  }
+}
