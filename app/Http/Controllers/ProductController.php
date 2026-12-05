@@ -474,6 +474,20 @@ class ProductController extends Controller
         ]);
     }
 
+    public function index()
+    {
+        set_timezone();
+
+        $products = Product::with("image")
+            ->orderBy("id", "desc")
+            ->paginate(config("config.PER_PAGE"))
+            ->withQueryString();
+
+        return view("theme::products/index", [
+            "products" => $products
+        ]);
+    }
+
     public function admin_index()
     {
         set_timezone();

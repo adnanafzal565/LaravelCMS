@@ -13,6 +13,7 @@ use App\Http\Controllers\SubDomainController;
 use App\Http\Controllers\GamesController;
 use App\Http\Controllers\ToolController;
 use App\Http\Controllers\ProjectManagementController;
+use App\Http\Controllers\ProductController;
 
 use App\Http\Middleware\UserAuth;
 
@@ -43,6 +44,8 @@ Route::middleware("web")
     // dispatch(new \App\Jobs\SendVerifyEmailJob("Adnan", "adnanafzal565@gmail.com", 12345));
     // dispatch(new \App\Jobs\SendWelcomeEmailJob("Adnan", "adnanafzal565@gmail.com"));
 });*/
+
+Route::get('/products', [ProductController::class, 'index']);
 
 Route::prefix('tools/project-management')->group(function () {
 

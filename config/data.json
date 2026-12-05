@@ -32,6 +32,7 @@
       { "label": "About", "url": "/#about" },
       { "label": "Services", "url": "/#services" },
       { "label": "Blog", "url": "https://blog.adnan-tech.com/" },
+      { "label": "Products", "url": "/products" },
       { "label": "Contact", "url": "/#contact" }
     ],
     "button": { "label": "Start a project", "url": "/#contact" }
@@ -192,8 +193,8 @@
   },
 
   "products": {
-    "title": "Products from Adnan Tech",
-    "intro": "Software I've built for businesses that want something ready to use.",
+    "title": "Products",
+    "intro": "Software I've built for businesses.",
     "items": [
       {
         "name": "BusinessOS",
