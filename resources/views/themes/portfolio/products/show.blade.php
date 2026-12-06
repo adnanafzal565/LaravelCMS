@@ -10,6 +10,7 @@
     .pd-crumbs a { text-decoration: none; }
     .pd-crumbs a:hover { color: var(--accent); }
     .pd-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+    .pd-grid-single { grid-template-columns: 1fr; }
     .pd-media { aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--bg-tint); box-shadow: var(--shadow); }
     .pd-media img { width: 100%; height: 100%; object-fit: cover; }
     .pd-info { display: grid; gap: 16px; align-content: start; }
@@ -34,8 +35,10 @@
     .pd-after { font-size: .93rem; color: var(--ink-soft); }
 
     .pd-body { padding-block: clamp(40px, 6vw, 72px); border-top: 1px solid var(--line); }
-    .pd-content { max-width: 70ch; color: var(--ink-soft); }
+    .pd-content { color: var(--ink-soft); }
     .pd-content > * + * { margin-top: 1em; }
+    .pd-section-text { color: var(--ink-soft); display: grid; gap: 12px; align-content: start; }
+    .pd-section-split .pd-section-text { max-width: 62ch; }
     .pd-content img { border-radius: var(--radius-sm); }
     .pd-section { display: grid; gap: 24px; margin-top: clamp(40px, 6vw, 64px); }
     .pd-section h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); }
@@ -88,14 +91,12 @@
             <span aria-current="page">{{ $product->title }}</span>
         </nav>
 
-        <div class="pd-grid">
-            <div class="pd-media">
-                @if ($imageUrl)
+        <div class="pd-grid {{ $imageUrl ? '' : 'pd-grid-single' }}">
+            @if ($imageUrl)
+                <div class="pd-media">
                     <img src="{{ $imageUrl }}" alt="{{ optional($product->image)->alt ?: $product->title }}" decoding="async">
-                @else
-                    <div class="media-fallback" role="img" aria-label="{{ $product->title }}"><span>{{ $product->title }}</span></div>
-                @endif
-            </div>
+                </div>
+            @endif
 
             <div class="pd-info">
                 @if ($categories->isNotEmpty())<p class="tag">{{ $categories->implode(' · ') }}</p>@endif
