@@ -251,5 +251,29 @@
       ] }
     ],
     "copyright": "Adnan Tech. All rights reserved."
+  },
+  "payment": {
+    "title": "Payment details",
+    "intro": "Send the payment using any method below, then email the receipt so I can confirm your order.",
+    "methods": [
+      {
+        "name": "Bank transfer",
+        "details": [
+          { "label": "Account title", "value": "Muhammad Adnan Afzal" },
+          { "label": "Bank", "value": "NayaPay" },
+          { "label": "IBAN", "value": "PK95NAYA1234503156041304" }
+        ]
+      },
+      {
+        "name": "Western Union",
+        "details": [
+          { "label": "Receiver name", "value": "Muhammad Adnan Afzal" },
+          { "label": "Country", "value": "Pakistan" },
+          { "label": "City", "value": "Lahore" },
+          { "label": "Receiver phone", "value": "+923156041304" }
+        ]
+      }
+    ],
+    "after_payment": "Once the payment is made, email the receipt together with your order reference and I'll confirm your order within one business day."
   }
 }

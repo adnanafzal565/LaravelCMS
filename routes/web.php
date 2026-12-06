@@ -45,6 +45,7 @@ Route::middleware("web")
     // dispatch(new \App\Jobs\SendWelcomeEmailJob("Adnan", "adnanafzal565@gmail.com"));
 });*/
 
+Route::get('/products/{slug}', [ProductController::class, 'show']);
 Route::get('/products', [ProductController::class, 'index']);
 
 Route::prefix('tools/project-management')->group(function () {

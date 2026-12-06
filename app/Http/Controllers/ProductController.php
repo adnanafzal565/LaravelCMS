@@ -474,6 +474,28 @@ class ProductController extends Controller
         ]);
     }
 
+    public function show($slug)
+    {
+        set_timezone();
+
+        $product = Product::with(["image", "sections"])
+            ->where("slug", $slug)
+            ->where("is_active", 1)
+            ->firstOrFail();
+
+        $others = Product::with("image")
+            ->where("is_active", 1)
+            ->where("id", "!=", $product->id)
+            ->orderBy("id", "desc")
+            ->limit(3)
+            ->get();
+
+        return view("theme::products/show", [
+            "product" => $product,
+            "others" => $others
+        ]);
+    }
+
     public function index()
     {
         set_timezone();
