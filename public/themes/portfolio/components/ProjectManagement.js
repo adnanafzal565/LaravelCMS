@@ -13,6 +13,13 @@
   /* ------------------------------- styles ------------------------------- */
 
   const style = {
+    // pagination
+    pagerWrap: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginTop: 20 },
+    pager: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 },
+    pagerBtn: { minWidth: 40, height: 40, padding: '0 12px', border: '1px solid var(--line)', borderRadius: 'var(--radius-sm)', background: '#fff', color: 'var(--ink-soft)', fontFamily: 'var(--font-body)', fontSize: '.92rem', fontWeight: 500, cursor: 'pointer' },
+    pagerActive: { background: 'var(--accent)', borderColor: 'var(--accent)', color: '#fff' },
+    pagerDisabled: { color: '#a3acb9', background: 'var(--bg-tint)', cursor: 'not-allowed' },
+    pagerGap: { padding: '0 6px', color: 'var(--muted)' },
     // buttons (combine with cx: base + one variant [+ small] [+ disabled])
     btn: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '10px 18px', borderRadius: 'var(--radius-sm)', border: '1px solid transparent', fontFamily: 'var(--font-body)', fontSize: '.92rem', fontWeight: 600, lineHeight: 1, cursor: 'pointer', textDecoration: 'none', whiteSpace: 'nowrap' },
     btnSm: { padding: '7px 12px', fontSize: '.85rem' },
@@ -598,7 +605,6 @@
               <div key={p.id} style={style.shareRow}>
                 <div style={style.shareName}>
                   <strong>{p.name}</strong>
-                  <span style={cx(style.muted, style.small)}> ({tasks.filter((t) => t.project_id === p.id).length} tasks)</span>
                 </div>
 
                 {p.share_url ? (
@@ -630,21 +636,127 @@
     );
   }
 
+  function Pager({ pager, onPage }) {
+    if (!pager) return null;
+
+    const cur = pager.current_page;
+    const last = pager.last_page;
+    const start = Math.max(1, cur - 2);
+    const end = Math.min(last, cur + 2);
+    const pages = [];
+    for (let i = start; i <= end; i++) pages.push(i);
+
+    const btn = (label, target, opts = {}) => (
+      <button
+        key={label}
+        type="button"
+        style={cx(style.pagerBtn, opts.active && style.pagerActive, opts.disabled && style.pagerDisabled)}
+        disabled={opts.disabled}
+        aria-current={opts.active ? 'page' : undefined}
+        onClick={() => onPage(target)}
+      >
+        {label}
+      </button>
+    );
+
+    return (
+      <div style={style.pagerWrap}>
+        <span style={cx(style.muted, style.small)}>
+          {pager.total ? 'Showing ' + pager.from + '–' + pager.to + ' of ' + pager.total : ''}
+        </span>
+
+        {last > 1 && (
+          <nav style={style.pager} aria-label="Pagination">
+            {btn('Previous', cur - 1, { disabled: cur <= 1 })}
+            {start > 1 && btn('1', 1)}
+            {start > 2 && <span style={style.pagerGap}>…</span>}
+            {pages.map((p) => btn(String(p), p, { active: p === cur }))}
+            {end < last - 1 && <span style={style.pagerGap}>…</span>}
+            {end < last && btn(String(last), last)}
+            {btn('Next', cur + 1, { disabled: cur >= last })}
+          </nav>
+        )}
+      </div>
+    );
+  }
+
   /* ---------------------------------- app ---------------------------------- */
 
   function ProjectManagement() {
     const [data, setData] = React.useState({ clients: [], projects: [], tasks: [] });
+    const [pager, setPager] = React.useState(null);
+    const [page, setPage] = React.useState(1);
     const [sharedProject, setSharedProject] = React.useState(null);
     const [loading, setLoading] = React.useState(true);
     const [error, setError] = React.useState('');
     const [modal, setModal] = React.useState(null); // { type: 'form' | 'view', id: taskId | null }
     const [filters, setFilters] = React.useState({ q: '', status: '', project_id: '', client_id: '' });
-
     const [notice, setNotice] = React.useState(null);
 
+    const requestId = React.useRef(0);
+    const lastQ = React.useRef('');
+
+    // Loads one page of tasks (plus clients/projects in admin mode)
+    const load = async (targetPage, f) => {
+      const id = ++requestId.current;
+
+      try {
+        let payload;
+
+        if (IS_ADMIN) {
+          const qs = new URLSearchParams({ page: targetPage });
+          Object.keys(f).forEach((k) => { if (f[k] !== '') qs.set(k, f[k]); });
+          payload = (await api('GET', '/data?' + qs.toString())).data;
+        } else {
+          const sep = CFG.dataUrl.indexOf('?') === -1 ? '?' : '&';
+          const json = await request('GET', CFG.dataUrl + sep + 'page=' + targetPage);
+          setSharedProject(json.project);
+          payload = { tasks: json.tasks };
+        }
+
+        if (id !== requestId.current) return; // a newer request replaced this one
+
+        const t = payload.tasks;
+        const paginated = t && !Array.isArray(t);
+        const rows = paginated ? (t.data || []) : (t || []);
+
+        // Deleted the last row on the last page: step back one page
+        if (rows.length === 0 && targetPage > 1) {
+          setPage(targetPage - 1);
+          return;
+        }
+
+        setData({ clients: payload.clients || [], projects: payload.projects || [], tasks: rows });
+        setPager(paginated ? { current_page: t.current_page, last_page: t.last_page, total: t.total, from: t.from, to: t.to } : null);
+        setError('');
+      } catch (e) {
+        if (id === requestId.current) setError(e.message);
+      } finally {
+        if (id === requestId.current) setLoading(false);
+      }
+    };
+
+    // Re-fetch the current page (used after any create / edit / delete / comment / share change)
+    const refresh = () => load(page, filters);
+
+    // Fetch whenever the page or filters change. Typing in search waits 300ms; everything else is instant.
+    React.useEffect(() => {
+      const delay = filters.q !== lastQ.current ? 300 : 0;
+      lastQ.current = filters.q;
+
+      const timer = setTimeout(() => load(page, filters), delay);
+      return () => clearTimeout(timer);
+    }, [page, filters]);
+
     const onTaskSaved = (newData, json) => {
-      setData(newData);
       setModal(null);
+
+      // A new task appears at the top of page 1; an edit stays on the current page
+      if (!modal || !modal.id) {
+        if (page !== 1) setPage(1); else refresh();
+      } else {
+        refresh();
+      }
 
       if (json.status_email === 'sent') {
         setNotice({ type: 'success', text: 'Task saved. The client was emailed about the status change (' + json.status_email_to + ').' });
@@ -657,41 +769,14 @@
       }
     };
 
-    React.useEffect(() => {
-      (async () => {
-        try {
-          if (IS_ADMIN) {
-            const json = await api('GET', '/data');
-            setData(json.data);
-          } else {
-            const json = await request('GET', CFG.dataUrl);
-            setSharedProject(json.project);
-            setData({ clients: [], projects: [], tasks: json.tasks });
-          }
-        } catch (e) {
-          setError(e.message);
-        } finally {
-          setLoading(false);
-        }
-      })();
-    }, []);
-
     const today = todayStr();
+    const tasks = data.tasks;
+    const hasFilters = Object.keys(filters).some((k) => filters[k] !== '');
 
-    const tasks = React.useMemo(() => {
-      const q = filters.q.trim().toLowerCase();
-
-      return data.tasks.filter((t) => {
-        if (filters.status && t.status !== filters.status) return false;
-        if (filters.project_id && String(t.project_id) !== filters.project_id) return false;
-        if (filters.client_id && String(t.client_id) !== filters.client_id) return false;
-        if (q && !(t.title.toLowerCase().includes(q) || (t.description || '').toLowerCase().includes(q))) return false;
-        return true;
-      });
-    }, [data.tasks, filters]);
-
+    // Changing a filter always goes back to page 1
     const setFilter = (key) => (e) => {
       const value = e.target.value;
+      setPage(1);
       setFilters((prev) => ({ ...prev, [key]: value }));
     };
 
@@ -699,9 +784,9 @@
       if (!window.confirm('Delete "' + task.title + '"? Its comments will be deleted too.')) return;
 
       try {
-        const json = await api('DELETE', '/tasks/' + task.id);
-        setData(json.data);
+        await api('DELETE', '/tasks/' + task.id);
         setModal(null);
+        refresh();
       } catch (e) {
         setError(e.message);
       }
@@ -819,6 +904,8 @@
             </tbody>
           </table>
         </div>
+
+        <Pager pager={pager} onPage={setPage} />
 
         {modal && modal.type === 'form' && (
           <TaskForm
