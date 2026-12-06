@@ -16,6 +16,9 @@
     <script src="{{ asset('/js/sweetalert2@11.js') }}"></script>
     <script src="{{ asset('/js/axios.min.js') }}"></script>
     <script src="{{ asset('/js/fontawesome.js') }}"></script>
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4328287883552246"
+     crossorigin="anonymous"></script>
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
