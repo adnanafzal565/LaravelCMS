@@ -44,7 +44,7 @@
       window.PM_CONFIG = JSON.parse(document.getElementById("pm-config").value);
     </script>
     
-    <script type="text/babel" src="{{ asset('/themes/' . active_theme() . '/components/ProjectManagement.js') }}"></script>
+    <script type="text/babel" src="{{ asset('/themes/' . active_theme() . '/components/ProjectManagement.js?v=1') }}"></script>
 
     <script type="text/babel">
       ReactDOM.createRoot(document.getElementById('pm-root')).render(<ProjectManagement />);
