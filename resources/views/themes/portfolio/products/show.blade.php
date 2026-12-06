@@ -103,7 +103,6 @@
                 <h1>{{ $product->title }}</h1>
                 @if ($product->excerpt)<p class="pd-excerpt">{{ $product->excerpt }}</p>@endif
                 @if ($price)<p class="pd-price">{{ $price }}</p>@endif
-                @if ($product->sku)<p class="pd-meta">SKU: {{ $product->sku }}</p>@endif
 
                 @if ($methods->isNotEmpty())
                     <button type="button" class="btn btn-primary pd-buy" id="buy-now" aria-expanded="false" aria-controls="payment-panel">Buy now</button>
