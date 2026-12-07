@@ -1,3 +1,4 @@
+app/Modules/*/Premium/
 app/Http/Controllers/ProjectManagementController.php
 app/Http/Controllers/EmailCampaignController.php
 database/migrations/2026_11_18_070617_create_pm_clients_table.php

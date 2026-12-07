@@ -14,6 +14,32 @@ use App\Models\Settings;
 use App\Models\ApiKey;
 use App\Models\ApiKeyRequestLog;
 
+// true if .env says this install is the premium edition
+if (!function_exists("is_premium"))
+{
+    function is_premium(): bool
+    {
+        return config("edition.mode") === "premium";
+    }
+}
+
+// true only if the edition is premium AND that module feature's code is on disk.
+// The module's config.php lists each premium feature with its controller class.
+if (!function_exists("has_premium"))
+{
+    function has_premium(string $module, string $feature): bool
+    {
+        if (!is_premium())
+        {
+            return false;
+        }
+
+        $class = config("{$module}.premium_features.{$feature}.controller");
+
+        return $class && class_exists($class);
+    }
+}
+
 if (!function_exists('tools')) {
     /**
      * Returns the list of tools as an array of objects:
