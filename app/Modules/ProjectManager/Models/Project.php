@@ -2,24 +2,68 @@
 
 namespace App\Modules\ProjectManager\Models;
 
-use DB;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Project extends Model
 {
-    protected static $table = "project_manager_projects";
+    protected $table = "project_manager_projects";
+
+    protected $fillable = [
+        "name", "description", "client_id", "status",
+        "start_date", "due_date", "created_by",
+    ];
 
     const STATUSES = ["active", "on_hold", "completed"];
 
-    // projects the user created, is the client of, or is a team member of
-    public static function forUser($user_id)
+    protected function casts(): array
     {
-        return static::query()
-            ->where(function ($query) use ($user_id) {
-                $query->where("created_by", $user_id)
-                    ->orWhere("client_id", $user_id)
-                    ->orWhereIn("id", DB::table("project_manager_project_members")
-                        ->select("project_id")
-                        ->where("user_id", $user_id));
-            });
+        return [
+            "start_date" => "date:Y-m-d",
+            "due_date" => "date:Y-m-d",
+        ];
+    }
+
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(User::class, "client_id");
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, "created_by");
+    }
+
+    // the team working on the project
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class, "project_manager_project_members", "project_id", "user_id"
+        )->withTimestamps();
+    }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class);
+    }
+
+    // Managers see every project. Everyone else sees the projects they
+    // created, are the client of, or are a team member of.
+    public function scopeVisibleTo(Builder $query, Member $member): Builder
+    {
+        if ($member->isManager())
+        {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($member) {
+            $query->where("created_by", $member->user_id)
+                ->orWhere("client_id", $member->user_id)
+                ->orWhereHas("members", fn (Builder $members) => $members->where("users.id", $member->user_id));
+        });
     }
 }

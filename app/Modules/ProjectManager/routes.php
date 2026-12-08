@@ -8,6 +8,7 @@ use App\Modules\ProjectManager\Middleware\EnsureMember;
 use App\Modules\ProjectManager\Controllers\LockedController;
 use App\Modules\ProjectManager\Controllers\DashboardController;
 use App\Modules\ProjectManager\Controllers\MemberController;
+use App\Modules\ProjectManager\Controllers\ProjectController;
 
 // This site authenticates with Sanctum bearer tokens (not sessions), like /profile:
 //   1. page routes are public GET "shells"; the browser loads the data afterwards
@@ -22,7 +23,9 @@ Route::middleware(["web", ActiveTheme::class])
 
         Route::get("/members", [MemberController::class, "index"]);
 
-        // ---- Free pages go here (projects, tasks, chat) ----
+        Route::get("/projects", [ProjectController::class, "index"]);
+
+        // ---- Free pages go here (tasks, chat) ----
     });
 
 // ---- Data (JSON) ----
@@ -37,6 +40,11 @@ Route::middleware([ActiveTheme::class, "auth:sanctum", UserAuth::class, EnsureMe
         Route::post("/members/resend_invite", [MemberController::class, "resend_invite"]);
         Route::post("/members/update", [MemberController::class, "update"]);
         Route::post("/members/remove", [MemberController::class, "remove"]);
+
+        Route::post("/projects/fetch", [ProjectController::class, "fetch"]);
+        Route::post("/projects/store", [ProjectController::class, "store"]);
+        Route::post("/projects/update", [ProjectController::class, "update"]);
+        Route::post("/projects/delete", [ProjectController::class, "delete"]);
 
         // ---- Free data routes go here ----
     });

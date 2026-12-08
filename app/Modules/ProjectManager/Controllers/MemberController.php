@@ -2,6 +2,8 @@
 
 namespace App\Modules\ProjectManager\Controllers;
 
+use App\Models\PasswordResetToken;
+use App\Models\User;
 use App\Modules\ProjectManager\Mail\InviteMail;
 use App\Modules\ProjectManager\Models\Member;
 
@@ -20,10 +22,26 @@ class MemberController extends ModuleController
 
     public function fetch()
     {
+        // whereHas("user") skips members whose site account was deleted
+        $members = Member::with("user")
+            ->whereHas("user")
+            ->get()
+            ->sortBy(fn (Member $member) => mb_strtolower($member->user->name))
+            ->values()
+            ->map(fn (Member $member) => [
+                "user_id" => $member->user_id,
+                "name" => $member->user->name,
+                "email" => $member->user->email,
+                "role" => $member->role,
+                "company" => $member->company,
+                "phone" => $member->phone,
+                "created_at" => $member->created_at,
+            ]);
+
         return response()->json([
             "status" => "success",
             "message" => "Data has been fetched.",
-            "members" => Member::allWithUsers(),
+            "members" => $members,
             "roles" => Member::ROLES,
             "me" => [
                 "user_id" => $this->member()->user_id,
@@ -52,41 +70,38 @@ class MemberController extends ModuleController
         $name = trim(request()->name);
         $email = Str::lower(trim(request()->email));
 
-        $user = DB::table("users")->where("email", $email)->first();
+        $user = User::withTrashed()->where("email", $email)->first();
         $is_new_user = false;
 
-        if ($user && $user->deleted_at)
+        if ($user?->trashed())
         {
             return $this->error("This email belongs to a deleted account.");
         }
 
         if ($user)
         {
-            if (Member::findByUser($user->id))
+            if (Member::forUser($user->id))
             {
                 return $this->error("This person is already a member.");
             }
         }
         else
         {
-            // same fields as UserController::register(), but with a random password:
-            // the person sets their own through the invitation link
-            $user_id = DB::table("users")->insertGetId([
+            // the random password is hashed by the User model; the person
+            // chooses their own through the invitation link
+            $user = User::create([
                 "name" => $name,
                 "username" => strtok($email, "@") . "_" . Str::lower(Str::random(6)),
                 "email" => $email,
-                "password" => password_hash(Str::random(40), PASSWORD_DEFAULT),
+                "password" => Str::random(40),
                 "type" => "user",
-                "email_verified_at" => now()->utc(),
-                "created_at" => now()->utc(),
-                "updated_at" => now()->utc(),
+                "email_verified_at" => now(),
             ]);
 
-            $user = DB::table("users")->where("id", $user_id)->first();
             $is_new_user = true;
         }
 
-        Member::insert([
+        Member::create([
             "user_id" => $user->id,
             "role" => request()->role,
             "company" => request()->company,
@@ -112,16 +127,14 @@ class MemberController extends ModuleController
     {
         if ($denied = $this->manager_only()) return $denied;
 
-        $member = Member::findByUser(request()->user_id);
+        $member = Member::with("user")->where("user_id", request()->user_id)->first();
 
-        if (!$member)
+        if (!$member?->user)
         {
             return $this->error("Member not found.");
         }
 
-        $user = DB::table("users")->where("id", $member->user_id)->first();
-
-        if (!$this->send_invite($user, $member->role))
+        if (!$this->send_invite($member->user, $member->role))
         {
             return $this->error("The email could not be sent. Check your mail settings.");
         }
@@ -149,30 +162,27 @@ class MemberController extends ModuleController
             return $this->error($validator->errors()->first());
         }
 
-        $member = Member::findByUser(request()->user_id);
+        $member = Member::with("user")->where("user_id", request()->user_id)->first();
 
-        if (!$member)
+        if (!$member?->user)
         {
             return $this->error("Member not found.");
         }
 
         // there must always be at least one manager
-        if ($member->role === "manager" && request()->role !== "manager" && Member::managerCount() <= 1)
+        if ($member->isManager() && request()->role !== "manager" && Member::managerCount() <= 1)
         {
             return $this->error("There must be at least one manager.");
         }
 
         DB::transaction(function () use ($member) {
-            Member::update($member->id, [
+            $member->update([
                 "role" => request()->role,
                 "company" => request()->company,
                 "phone" => request()->phone,
             ]);
 
-            DB::table("users")->where("id", $member->user_id)->update([
-                "name" => trim(request()->name),
-                "updated_at" => now()->utc(),
-            ]);
+            $member->user->update(["name" => trim(request()->name)]);
         });
 
         return response()->json([
@@ -185,29 +195,28 @@ class MemberController extends ModuleController
     {
         if ($denied = $this->manager_only()) return $denied;
 
-        $member = Member::findByUser(request()->user_id);
+        $member = Member::where("user_id", request()->user_id)->first();
 
         if (!$member)
         {
             return $this->error("Member not found.");
         }
 
-        if ($member->user_id === $this->member()->user_id)
+        if ((int) $member->user_id === (int) $this->member()->user_id)
         {
             return $this->error("You cannot remove yourself.");
         }
 
-        if ($member->role === "manager" && Member::managerCount() <= 1)
+        if ($member->isManager() && Member::managerCount() <= 1)
         {
             return $this->error("There must be at least one manager.");
         }
 
         // removes the person from the workspace only; their site account stays
         DB::transaction(function () use ($member) {
-            DB::table("project_manager_project_members")->where("user_id", $member->user_id)->delete();
-            DB::table("project_manager_task_assignees")->where("user_id", $member->user_id)->delete();
-
-            Member::delete($member->id);
+            $member->projects()->detach();
+            $member->tasks()->detach();
+            $member->delete();
         });
 
         return response()->json([
@@ -216,27 +225,20 @@ class MemberController extends ModuleController
         ]);
     }
 
-    // Emails a "set your password" link, using the same table and route as "Forgot password".
+    // Emails a "set your password" link (same token table and route as "Forgot password").
     // Returns false when the email could not be sent.
-    private function send_invite($user, $role)
+    private function send_invite(User $user, string $role): bool
     {
-        DB::table("password_reset_tokens")->where("email", $user->email)->delete();
-
-        $token = Str::random(60);
-
-        DB::table("password_reset_tokens")->insert([
-            "email" => $user->email,
-            "token" => $token,
-            "created_at" => now()->utc(),
-        ]);
+        $token = PasswordResetToken::issue($user->email);
 
         try
         {
             Mail::to($user->email)->send(new InviteMail(
-                $user->name,
-                auth()->user()->name,
-                $role,
-                route("password.reset", ["email" => $user->email, "token" => $token])
+                name: $user->name,
+                invited_by: auth()->user()->name,
+                role: $role,
+                set_password_url: route("password.reset", ["email" => $user->email, "token" => $token]),
+                expires_in: PasswordResetToken::expiryForHumans()
             ));
         }
         catch (\Throwable $exp)

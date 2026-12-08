@@ -13,13 +13,16 @@ class InviteMail extends Mailable
         public string $name,
         public string $invited_by,
         public string $role,
-        public string $set_password_url
+        public string $set_password_url,
+        public string $expires_in
     ) {
     }
 
     public function build()
     {
-        return $this->subject("You have been invited to " . site_title())
-            ->view("ProjectManager::emails/invite");
+        // an HTML version and a plain-text version, so every mail app can show it
+        return $this->subject($this->invited_by . " invited you to " . site_title())
+            ->view("ProjectManager::emails/invite")
+            ->text("ProjectManager::emails/invite-text");
     }
 }

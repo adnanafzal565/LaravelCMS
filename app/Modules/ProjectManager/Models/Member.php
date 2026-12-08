@@ -2,32 +2,54 @@
 
 namespace App\Modules\ProjectManager\Models;
 
-use DB;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Member extends Model
 {
-    protected static $table = "project_manager_members";
+    protected $table = "project_manager_members";
+
+    protected $fillable = ["user_id", "role", "company", "phone"];
 
     const ROLES = ["manager", "developer", "team_member", "client"];
 
-    public static function findByUser($user_id)
+    public function user(): BelongsTo
     {
-        return static::query()->where("user_id", $user_id)->first();
+        return $this->belongsTo(User::class);
     }
 
-    public static function managerCount()
+    // projects this member is part of (the pivot stores users.id, not members.id)
+    public function projects(): BelongsToMany
     {
-        return static::query()->where("role", "manager")->count();
+        return $this->belongsToMany(
+            Project::class, "project_manager_project_members",
+            "user_id", "project_id", "user_id", "id"
+        );
     }
 
-    // every member together with the name and email from the users table
-    public static function allWithUsers()
+    // tasks assigned to this member
+    public function tasks(): BelongsToMany
     {
-        return DB::table(static::$table . " as m")
-            ->join("users as u", "u.id", "=", "m.user_id")
-            ->whereNull("u.deleted_at")
-            ->orderBy("u.name")
-            ->select("m.user_id", "u.name", "u.email", "m.role", "m.company", "m.phone", "m.created_at")
-            ->get();
+        return $this->belongsToMany(
+            Task::class, "project_manager_task_assignees",
+            "user_id", "task_id", "user_id", "id"
+        );
+    }
+
+    public function isManager(): bool
+    {
+        return $this->role === "manager";
+    }
+
+    public static function forUser($user_id): ?self
+    {
+        return static::where("user_id", $user_id)->first();
+    }
+
+    public static function managerCount(): int
+    {
+        return static::where("role", "manager")->count();
     }
 }

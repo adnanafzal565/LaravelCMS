@@ -2,13 +2,12 @@
 
 namespace App\Modules\ProjectManager\Controllers;
 
-use App\Http\Controllers\Controller;
 use App\Modules\ProjectManager\Models\Member;
+use App\Modules\ProjectManager\Models\Message;
 use App\Modules\ProjectManager\Models\Project;
 use App\Modules\ProjectManager\Models\Task;
-use App\Modules\ProjectManager\Models\Message;
 
-class DashboardController extends Controller
+class DashboardController extends ModuleController
 {
     // page shell, the numbers are loaded by stats() below
     public function index()
@@ -18,16 +17,16 @@ class DashboardController extends Controller
 
     public function stats()
     {
-        $user_id = auth()->id();
+        $user_id = $this->member()->user_id;
 
         return response()->json([
             "status" => "success",
             "message" => "Data has been fetched.",
             "stats" => [
-                "projects" => Project::forUser($user_id)->count(),
-                "open_tasks" => Task::openForUser($user_id)->count(),
-                "unread_messages" => Message::unreadForUser($user_id)->count(),
-                "members" => Member::query()->count(),
+                "projects" => Project::visibleTo($this->member())->count(),
+                "open_tasks" => Task::openFor($user_id)->count(),
+                "unread_messages" => Message::unreadFor($user_id)->count(),
+                "members" => Member::count(),
             ],
         ]);
     }

@@ -8,6 +8,12 @@
             <div class="offset-lg-4 col-12 col-lg-4">
                 <h2>Reset password</h2>
 
+                @if ($expired ?? false)
+                    <div class="alert alert-warning mt-4">
+                        This link has expired or has already been used.
+                        <a href="{{ route('password.request') }}">Request a new one</a>.
+                    </div>
+                @else
                 <form onsubmit="resetPassword()">
                     <input type="hidden" name="email" value="{{ $email }}" />
                     <input type="hidden" name="token" value="{{ $token }}" />
@@ -24,6 +30,7 @@
 
                     <input type="submit" name="submit" class="btn btn-outline-primary btn-sm" value="Set Password" style="margin-top: 15px;" />
                 </form>
+                @endif
             </div>
         </div>
     </div>

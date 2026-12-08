@@ -14,13 +14,12 @@ class EnsureMember
     public function handle(Request $request, Closure $next): Response
     {
         $user_id = auth()->id();
-        $member = Member::findByUser($user_id);
+        $member = Member::forUser($user_id);
 
         // the very first person to open the app becomes its manager
-        if (!$member && Member::query()->count() === 0)
+        if (!$member && !Member::exists())
         {
-            $id = Member::insert(["user_id" => $user_id, "role" => "manager"]);
-            $member = Member::find($id);
+            $member = Member::create(["user_id" => $user_id, "role" => "manager"]);
         }
 
         if (!$member)
