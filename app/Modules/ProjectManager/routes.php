@@ -4,8 +4,10 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Middleware\UserAuth;
 use App\Modules\ProjectManager\Middleware\ActiveTheme;
+use App\Modules\ProjectManager\Middleware\EnsureMember;
 use App\Modules\ProjectManager\Controllers\LockedController;
 use App\Modules\ProjectManager\Controllers\DashboardController;
+use App\Modules\ProjectManager\Controllers\MemberController;
 
 // This site authenticates with Sanctum bearer tokens (not sessions), like /profile:
 //   1. page routes are public GET "shells"; the browser loads the data afterwards
@@ -18,15 +20,23 @@ Route::middleware(["web", ActiveTheme::class])
 
         Route::get("/", [DashboardController::class, "index"]);
 
-        // ---- Free pages go here (members, projects, tasks, chat) ----
+        Route::get("/members", [MemberController::class, "index"]);
+
+        // ---- Free pages go here (projects, tasks, chat) ----
     });
 
 // ---- Data (JSON) ----
-Route::middleware([ActiveTheme::class, "auth:sanctum", UserAuth::class])
+Route::middleware([ActiveTheme::class, "auth:sanctum", UserAuth::class, EnsureMember::class])
     ->prefix("api/project-manager")
     ->group(function () {
 
         Route::post("/dashboard", [DashboardController::class, "stats"]);
+
+        Route::post("/members/fetch", [MemberController::class, "fetch"]);
+        Route::post("/members/invite", [MemberController::class, "invite"]);
+        Route::post("/members/resend_invite", [MemberController::class, "resend_invite"]);
+        Route::post("/members/update", [MemberController::class, "update"]);
+        Route::post("/members/remove", [MemberController::class, "remove"]);
 
         // ---- Free data routes go here ----
     });
