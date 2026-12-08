@@ -1,0 +1,37 @@
+@php
+    $path = trim(request()->path(), "/");
+
+    // free pages (links go live as each page is built)
+    $free_links = [
+        "project-manager" => ["Dashboard", "fa-gauge"],
+        "project-manager/members" => ["Members", "fa-users"],
+        "project-manager/projects" => ["Projects", "fa-folder-open"],
+        "project-manager/tasks" => ["Tasks", "fa-list-check"],
+        "project-manager/chat" => ["Chat", "fa-comments"],
+    ];
+@endphp
+
+<ul class="nav flex-column pm-nav">
+    @foreach ($free_links as $uri => $link)
+        <li class="nav-item">
+            <a class="nav-link {{ $path === $uri ? 'active' : '' }}" href="{{ url($uri) }}">
+                <i class="fa-solid {{ $link[1] }}"></i> {{ $link[0] }}
+            </a>
+        </li>
+    @endforeach
+
+    <li class="pm-nav-heading">Premium</li>
+
+    @foreach (config("project_manager.premium_features") as $key => $feature)
+        <li class="nav-item">
+            <a class="nav-link {{ str_starts_with($path, 'project-manager/' . $key) ? 'active' : '' }}"
+                href="{{ url('project-manager/' . $key) }}">
+                {{ $feature["name"] }}
+
+                @if (!has_premium("project_manager", $key))
+                    <i class="fa-solid fa-lock pm-lock"></i>
+                @endif
+            </a>
+        </li>
+    @endforeach
+</ul>

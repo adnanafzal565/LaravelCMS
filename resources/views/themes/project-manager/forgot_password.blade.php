@@ -1,0 +1,50 @@
+@extends ("theme::layouts/app")
+@section ("title", "Forgot Password")
+
+@section ("main")
+
+    <div class="container py-5">
+        <div class="row">
+            <div class="offset-lg-4 col-12 col-lg-4">
+                <h2>Forget password</h2>
+
+                <form onsubmit="sendResetLink()">
+                    <div class="form-group">
+                        <label class="form-label">Enter email</label>
+                        <input type="email" name="email" class="form-control" required />
+                    </div>
+
+                    <input type="submit" name="submit" class="btn btn-outline-primary btn-sm" value="Send reset link" style="margin-top: 10px;" />
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function sendResetLink() {
+            event.preventDefault()
+            const form = event.target
+
+            try {
+                const formData = new FormData(form)
+                form.submit.setAttribute("disabled", "disabled")
+
+                const response = await axios.post(
+                    baseUrl + "/api/send_password_reset_link",
+                    formData
+                )
+
+                if (response.data.status == "success") {
+                    swal.fire("Reset password", response.data.message, "success")
+                } else {
+                    swal.fire("Error", response.data.message, "error")
+                }
+            } catch (exp) {
+                swal.fire("Error", exp.message, "error")
+            } finally {
+                form.submit.removeAttribute("disabled")
+            }
+        }
+    </script>
+
+@endsection

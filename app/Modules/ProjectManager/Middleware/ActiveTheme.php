@@ -11,7 +11,8 @@ class ActiveTheme
     public function handle(Request $request, Closure $next): Response
     {
         // the module's pages exist only while this theme is active
-        if (active_theme() !== "project-manager") {
+        if (active_theme() !== "project-manager")
+        {
             abort(404);
         }
 

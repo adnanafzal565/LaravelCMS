@@ -1,0 +1,52 @@
+:root {
+    --pm-sidebar-width: 240px;
+    --pm-primary: #4f46e5;
+}
+
+body { background: #f6f7fb; }
+
+/* ---- app shell ---- */
+.pm-shell { display: flex; min-height: 100vh; }
+
+.pm-sidebar {
+    width: var(--pm-sidebar-width);
+    flex-shrink: 0;
+    background: #1e1b4b;
+    padding: 1.25rem 1rem;
+}
+
+.pm-brand { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; display: block; margin-bottom: 1.5rem; }
+.pm-brand:hover { color: #fff; }
+
+.pm-nav .nav-link { color: #c7d2fe; border-radius: 6px; padding: .5rem .75rem; }
+.pm-nav .nav-link i { width: 1.25rem; }
+.pm-nav .nav-link:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+.pm-nav .nav-link.active { background: var(--pm-primary); color: #fff; }
+
+.pm-nav-heading {
+    color: #818cf8; font-size: .7rem; text-transform: uppercase;
+    letter-spacing: .08em; margin: 1.5rem .75rem .5rem;
+}
+
+.pm-lock { font-size: .75rem; opacity: .7; margin-left: .25rem; }
+
+.pm-content { flex: 1; min-width: 0; }
+
+.pm-topbar {
+    background: #fff; border-bottom: 1px solid #e5e7eb;
+    padding: .75rem 1.5rem; text-align: right;
+}
+.pm-topbar a { text-decoration: none; }
+
+.pm-main { padding: 1.5rem; }
+
+.pm-stat-number { font-size: 2rem; font-weight: 700; }
+
+/* ---- guest layout ---- */
+.pm-brand-guest { font-weight: 700; font-size: 1.15rem; text-decoration: none; color: #111827; }
+
+/* ---- small screens: sidebar on top ---- */
+@media (max-width: 768px) {
+    .pm-shell { flex-direction: column; }
+    .pm-sidebar { width: 100%; }
+}
