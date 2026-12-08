@@ -306,7 +306,7 @@
                                                             onChange={ function () { toggle_assignee(user.id); } } />
 
                                                         <label className="form-check-label" htmlFor={ "assignee-" + user.id }>
-                                                            { user.name }
+                                                            { user.name } ({ user.email })
                                                         </label>
                                                     </div>
                                                 );

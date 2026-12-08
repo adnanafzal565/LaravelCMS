@@ -17,6 +17,34 @@ class TaskController extends ModuleController
         return view("ProjectManager::board", ["project_id" => (int) $id]);
     }
 
+        // page shell for the "Tasks" menu item, the list is loaded by list() below
+    public function index()
+    {
+        return view("ProjectManager::tasks");
+    }
+
+    // every task of every project the member can see (newest first)
+    public function list()
+    {
+        $tasks = Task::whereHas("project", fn ($query) => $query->visibleTo($this->member()))
+            ->with(["project:id,name", "assignees:id,name"])
+            ->latest("id")
+            ->limit(500)
+            ->get()
+            ->map(fn (Task $task) => $this->task_json($task));
+
+        return response()->json([
+            "status" => "success",
+            "message" => "Data has been fetched.",
+            "tasks" => $tasks,
+            "statuses" => Task::STATUSES,
+            "me" => [
+                "user_id" => $this->member()->user_id,
+                "role" => $this->member()->role,
+            ],
+        ]);
+    }
+
     public function fetch()
     {
         $project = $this->visible_project(request()->project_id);
@@ -26,7 +54,7 @@ class TaskController extends ModuleController
             return $this->error("Project not found.");
         }
 
-        $project->load(["client:id,name", "members:id,name"]);
+        $project->load(["client:id,name", "members:id,name,email"]);
 
         $tasks = $project->tasks()
             ->with("assignees:id,name")
@@ -44,7 +72,7 @@ class TaskController extends ModuleController
                 "start_date" => $project->start_date?->format("Y-m-d"),
                 "due_date" => $project->due_date?->format("Y-m-d"),
                 "client" => $project->client ? ["id" => $project->client->id, "name" => $project->client->name] : null,
-                "members" => $project->members->map(fn ($user) => ["id" => $user->id, "name" => $user->name])->values(),
+                "members" => $project->members->map(fn ($user) => ["id" => $user->id, "name" => $user->name, "email" => $user->email])->values(),
             ],
             "tasks" => $tasks,
             "statuses" => Task::STATUSES,
@@ -218,6 +246,7 @@ class TaskController extends ModuleController
             "priority" => $task->priority,
             "due_date" => $task->due_date?->format("Y-m-d"),
             "created_by" => $task->created_by,
+            "project" => $task->relationLoaded("project") ? ["id" => $task->project->id, "name" => $task->project->name] : null,
             "assignees" => $task->assignees->map(fn ($user) => ["id" => $user->id, "name" => $user->name])->values(),
         ];
     }

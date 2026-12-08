@@ -28,6 +28,8 @@ Route::middleware(["web", ActiveTheme::class])
 
         Route::get("/projects/{id}", [TaskController::class, "board"])->whereNumber("id");
 
+        Route::get("/tasks", [TaskController::class, "index"]);
+
         // ---- Free pages go here (tasks, chat) ----
     });
 
@@ -49,6 +51,7 @@ Route::middleware([ActiveTheme::class, "auth:sanctum", UserAuth::class, EnsureMe
         Route::post("/projects/update", [ProjectController::class, "update"]);
         Route::post("/projects/delete", [ProjectController::class, "delete"]);
 
+        Route::post("/tasks/list", [TaskController::class, "list"]);
         Route::post("/tasks/fetch", [TaskController::class, "fetch"]);
         Route::post("/tasks/store", [TaskController::class, "store"]);
         Route::post("/tasks/update", [TaskController::class, "update"]);
