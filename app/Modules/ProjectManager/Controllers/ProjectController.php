@@ -20,14 +20,14 @@ class ProjectController extends ModuleController
     public function fetch()
     {
         $projects = Project::visibleTo($this->member())
-            ->with(["client:id,name", "members:id,name"])
+            ->with(["client:id,name", "members:id,name,email"])
             ->withCount("tasks")
             ->latest("id")
             ->get()
             ->map(fn (Project $project) => $this->project_json($project));
 
         // the people a manager can pick in the form
-        $people = Member::with("user:id,name")->whereHas("user")->get();
+        $people = Member::with("user:id,name,email")->whereHas("user")->get();
 
         return response()->json([
             "status" => "success",
@@ -139,7 +139,7 @@ class ProjectController extends ModuleController
     {
         return $members
             ->sortBy(fn (Member $member) => mb_strtolower($member->user->name))
-            ->map(fn (Member $member) => ["id" => $member->user_id, "name" => $member->user->name])
+            ->map(fn (Member $member) => ["id" => $member->user_id, "name" => $member->user->name, "email" => $member->user->email])
             ->values();
     }
 
@@ -153,7 +153,7 @@ class ProjectController extends ModuleController
             "start_date" => $project->start_date?->format("Y-m-d"),
             "due_date" => $project->due_date?->format("Y-m-d"),
             "client" => $project->client ? ["id" => $project->client->id, "name" => $project->client->name] : null,
-            "members" => $project->members->map(fn ($user) => ["id" => $user->id, "name" => $user->name])->values(),
+            "members" => $project->members->map(fn ($user) => ["id" => $user->id, "name" => $user->name, "email" => $user->email])->values(),
             "tasks_count" => $project->tasks_count,
         ];
     }

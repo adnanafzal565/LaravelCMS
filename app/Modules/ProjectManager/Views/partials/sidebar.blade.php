@@ -14,7 +14,7 @@
 <ul class="nav flex-column pm-nav">
     @foreach ($free_links as $uri => $link)
         <li class="nav-item">
-            <a class="nav-link {{ $path === $uri ? 'active' : '' }}" href="{{ url($uri) }}">
+            <a class="nav-link {{ ($uri === 'project-manager' ? $path === $uri : str_starts_with($path, $uri)) ? 'active' : '' }}" href="{{ url($uri) }}">
                 <i class="fa-solid {{ $link[1] }}"></i> {{ $link[0] }}
             </a>
         </li>

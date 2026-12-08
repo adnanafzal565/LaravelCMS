@@ -51,6 +51,19 @@ class Project extends Model
         return $this->hasMany(Task::class);
     }
 
+    // May this member add, edit and move the tasks of this project?
+    // Managers always can; developers and team members only on projects they belong to.
+    public function canEditTasks(Member $member): bool
+    {
+        if ($member->isManager())
+        {
+            return true;
+        }
+
+        return $member->role !== "client"
+            && $this->members()->where("users.id", $member->user_id)->exists();
+    }
+
     // Managers see every project. Everyone else sees the projects they
     // created, are the client of, or are a team member of.
     public function scopeVisibleTo(Builder $query, Member $member): Builder

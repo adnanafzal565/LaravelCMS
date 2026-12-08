@@ -280,7 +280,7 @@
                                                             onChange={ function () { toggle_team_member(person.id); } } />
 
                                                         <label className="form-check-label" htmlFor={ "team-" + person.id }>
-                                                            { person.name }
+                                                            { person.name } ({ person.email })
                                                         </label>
                                                     </div>
                                                 );
@@ -345,7 +345,10 @@
                                         return (
                                             <tr key={ project.id }>
                                                 <td>
-                                                    <div className="fw-semibold">{ project.name }</div>
+                                                    <a href={ baseUrl + "/project-manager/projects/" + project.id }
+                                                        className="fw-semibold text-decoration-none">
+                                                        { project.name }
+                                                    </a>
 
                                                     { project.description && (
                                                         <div className="text-muted small text-truncate" style={ style.description }>

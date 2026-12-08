@@ -9,6 +9,7 @@ use App\Modules\ProjectManager\Controllers\LockedController;
 use App\Modules\ProjectManager\Controllers\DashboardController;
 use App\Modules\ProjectManager\Controllers\MemberController;
 use App\Modules\ProjectManager\Controllers\ProjectController;
+use App\Modules\ProjectManager\Controllers\TaskController;
 
 // This site authenticates with Sanctum bearer tokens (not sessions), like /profile:
 //   1. page routes are public GET "shells"; the browser loads the data afterwards
@@ -24,6 +25,8 @@ Route::middleware(["web", ActiveTheme::class])
         Route::get("/members", [MemberController::class, "index"]);
 
         Route::get("/projects", [ProjectController::class, "index"]);
+
+        Route::get("/projects/{id}", [TaskController::class, "board"])->whereNumber("id");
 
         // ---- Free pages go here (tasks, chat) ----
     });
@@ -45,6 +48,12 @@ Route::middleware([ActiveTheme::class, "auth:sanctum", UserAuth::class, EnsureMe
         Route::post("/projects/store", [ProjectController::class, "store"]);
         Route::post("/projects/update", [ProjectController::class, "update"]);
         Route::post("/projects/delete", [ProjectController::class, "delete"]);
+
+        Route::post("/tasks/fetch", [TaskController::class, "fetch"]);
+        Route::post("/tasks/store", [TaskController::class, "store"]);
+        Route::post("/tasks/update", [TaskController::class, "update"]);
+        Route::post("/tasks/move", [TaskController::class, "move"]);
+        Route::post("/tasks/delete", [TaskController::class, "delete"]);
 
         // ---- Free data routes go here ----
     });

@@ -49,3 +49,46 @@ async function pm_load_user() {
 }
 
 pm_load_user();
+
+// ---- helpers shared by the pages of this theme ----
+
+// Turns { name: "x", ids: [1, 2] } into FormData (arrays are sent as ids[]=1&ids[]=2)
+function to_form_data(values) {
+    const formData = new FormData();
+
+    for (const key in values) {
+        const value = values[key];
+
+        if (Array.isArray(value)) {
+            value.forEach(function (item) {
+                formData.append(key + "[]", item);
+            });
+        } else {
+            formData.append(key, value ?? "");
+        }
+    }
+
+    return formData;
+}
+
+// "2027-01-05" -> "Jan 5, 2027" (in the visitor's language)
+function format_date(value) {
+    if (!value) {
+        return "";
+    }
+
+    return new Date(value + "T00:00:00").toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+    });
+}
+
+// true when a "YYYY-MM-DD" date is before today and the work is not finished
+function is_past_due(value, finished) {
+    if (!value || finished) {
+        return false;
+    }
+
+    return value < new Date().toISOString().slice(0, 10);
+}
