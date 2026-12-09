@@ -137,3 +137,46 @@ if (pm_is_shell) {
     pm_refresh_unread();
     setInterval(pm_refresh_unread, 15000);
 }
+
+
+// ---- chat attachments ----
+
+// 1536 -> "1.5 KB"
+function pm_format_size(bytes) {
+    if (bytes < 1024) {
+        return bytes + " B";
+    }
+
+    if (bytes < 1024 * 1024) {
+        return (bytes / 1024).toFixed(1) + " KB";
+    }
+
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+
+// Files are in private storage, so a plain link would not work: the login token
+// has to travel with the request. We fetch the file ourselves and save it.
+async function pm_download_attachment(attachment) {
+    try {
+        const response = await axios.get(
+            baseUrl + "/api/project-manager/attachments/" + attachment.id,
+            {
+                responseType: "blob",
+                headers: { Authorization: "Bearer " + localStorage.getItem(accessTokenKey) }
+            }
+        );
+
+        const url = URL.createObjectURL(response.data);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = attachment.name;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    } catch (exp) {
+        swal.fire("Error", "The file could not be downloaded.", "error");
+    }
+}

@@ -6,6 +6,7 @@ use Illuminate\Validation\Rule;
 
 use App\Modules\ProjectManager\Models\Member;
 use App\Modules\ProjectManager\Models\Project;
+use App\Modules\ProjectManager\Services\AttachmentService;
 
 use Validator;
 
@@ -107,8 +108,12 @@ class ProjectController extends ModuleController
             return $this->error("Project not found.");
         }
 
-        // its tasks and their chats are removed by the database (cascade)
+        // its tasks and chat rows are removed by the database (cascade), the files by us
+        $paths = AttachmentService::pathsForTasks($project->tasks()->pluck("id")->all());
+
         $project->delete();
+
+        AttachmentService::deleteFiles($paths);
 
         return response()->json([
             "status" => "success",

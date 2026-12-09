@@ -8,6 +8,8 @@
 
 {{-- @push runs after script.js and the theme's app.js are loaded --}}
 @push ("scripts")
+    @include ("ProjectManager::partials/attachments-ui")
+
     <script type="text/babel">
         // all styles of this component live here (no inline style objects in the JSX)
         const style = {
@@ -52,6 +54,7 @@
             const [can_post, set_can_post] = React.useState(false);
             const [draft, set_draft] = React.useState("");
             const [sending, set_sending] = React.useState(false);
+            const [files, set_files] = React.useState([]);
 
             const last_id_ref = React.useRef(0);
             const box_ref = React.useRef(null);
@@ -95,7 +98,7 @@
 
                 const body = draft.trim();
 
-                if (!body) {
+                if (!body && files.length === 0) {
                     return;
                 }
 
@@ -103,9 +106,11 @@
 
                 await ajax("/api/project-manager/task-chat/send", to_form_data({
                     task_id: task.id,
-                    body: body
+                    body: body,
+                    attachments: files
                 }), function (response) {
                     set_draft("");
+                    set_files([]);
                     add_messages([response.chat_message]);
                 });
 
@@ -165,6 +170,7 @@
                                     <div style={ style.bubble }
                                         className={ "rounded px-3 py-2 " + (mine ? "bg-primary text-white" : "bg-light border") }>
                                         { message.body }
+                                        <AttachmentList attachments={ message.attachments } mine={ mine } />
                                     </div>
 
                                     <span className="text-muted small">
@@ -177,6 +183,8 @@
 
                     { can_post && (
                         <form className="card-footer" onSubmit={ send }>
+                            <AttachmentPicker files={ files } on_change={ set_files } disabled={ sending } />
+
                             <div className="d-flex gap-2">
                                 <textarea className="form-control" rows="2" style={ style.draft }
                                     placeholder="Write a message (Enter to send, Shift+Enter for a new line)"
@@ -184,7 +192,7 @@
                                     onChange={ function (event) { set_draft(event.target.value); } }
                                     onKeyDown={ on_draft_key_down }></textarea>
 
-                                <button type="submit" className="btn btn-primary" disabled={ sending || !draft.trim() }>
+                                <button type="submit" className="btn btn-primary" disabled={ sending || (!draft.trim() && files.length === 0) }>
                                     Send
                                 </button>
                             </div>

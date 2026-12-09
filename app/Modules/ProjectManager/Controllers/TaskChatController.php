@@ -5,7 +5,9 @@ namespace App\Modules\ProjectManager\Controllers;
 use App\Modules\ProjectManager\Models\Message;
 use App\Modules\ProjectManager\Models\Project;
 use App\Modules\ProjectManager\Models\Task;
+use App\Modules\ProjectManager\Services\AttachmentService;
 
+use DB;
 use Validator;
 
 // The chat of a single task (rows of project_manager_messages that have a task_id).
@@ -25,7 +27,7 @@ class TaskChatController extends ModuleController
             return $this->error("Task not found.");
         }
 
-        $query = Message::forTask($task->id)->with("sender:id,name");
+        $query = Message::forTask($task->id)->with(["sender:id,name", "attachments"]);
 
         if (request()->filled("after_id"))
         {
@@ -48,7 +50,8 @@ class TaskChatController extends ModuleController
     {
         $validator = Validator::make(request()->all(), [
             "task_id" => "required",
-            "body" => "required|string|max:5000",
+            "body" => "nullable|string|max:5000",
+            ...AttachmentService::rules(),
         ]);
 
         if ($validator->fails())
@@ -63,13 +66,28 @@ class TaskChatController extends ModuleController
             return $this->error("Task not found or you cannot write in its chat.");
         }
 
-        $message = Message::create([
-            "sender_id" => $this->member()->user_id,
-            "task_id" => $task->id,
-            "body" => trim(request()->body),
-        ]);
+        $body = trim((string) request()->body);
+        $files = request()->file("attachments", []);
 
-        $message->load("sender:id,name");
+        if ($body === "" && count($files) === 0)
+        {
+            return $this->error("Write a message or attach a file.");
+        }
+
+        // the message and its files are saved together or not at all
+        $message = DB::transaction(function () use ($task, $body, $files) {
+            $message = Message::create([
+                "sender_id" => $this->member()->user_id,
+                "task_id" => $task->id,
+                "body" => $body,
+            ]);
+
+            AttachmentService::store($message, $files);
+
+            return $message;
+        });
+
+        $message->load(["sender:id,name", "attachments"]);
 
         return response()->json([
             "status" => "success",
@@ -100,6 +118,7 @@ class TaskChatController extends ModuleController
             "sender_id" => $message->sender_id,
             "sender_name" => $message->sender?->name,
             "body" => $message->body,
+            "attachments" => AttachmentService::json($message),
             "created_at" => $message->created_at,
         ];
     }

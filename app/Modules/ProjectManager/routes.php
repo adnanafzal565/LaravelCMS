@@ -12,6 +12,7 @@ use App\Modules\ProjectManager\Controllers\ProjectController;
 use App\Modules\ProjectManager\Controllers\TaskController;
 use App\Modules\ProjectManager\Controllers\ChatController;
 use App\Modules\ProjectManager\Controllers\TaskChatController;
+use App\Modules\ProjectManager\Controllers\AttachmentController;
 
 // This site authenticates with Sanctum bearer tokens (not sessions), like /profile:
 //   1. page routes are public GET "shells"; the browser loads the data afterwards
@@ -60,6 +61,7 @@ Route::middleware([ActiveTheme::class, "auth:sanctum", UserAuth::class, EnsureMe
         Route::post("/chat/send", [ChatController::class, "send"]);
         Route::post("/chat/unread", [ChatController::class, "unread"]);
 
+        Route::get("/attachments/{id}", [AttachmentController::class, "download"])->whereNumber("id");
         Route::post("/task-chat/messages", [TaskChatController::class, "messages"]);
         Route::post("/task-chat/send", [TaskChatController::class, "send"]);
 

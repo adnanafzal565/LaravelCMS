@@ -4,7 +4,9 @@ namespace App\Modules\ProjectManager\Controllers;
 
 use App\Modules\ProjectManager\Models\Member;
 use App\Modules\ProjectManager\Models\Message;
+use App\Modules\ProjectManager\Services\AttachmentService;
 
+use DB;
 use Str;
 use Validator;
 
@@ -56,7 +58,7 @@ class ChatController extends ModuleController
                     "unread" => (int) $unread->get($member->user_id, 0),
                     "last_id" => $last?->id ?? 0,
                     "last_message" => $last ? [
-                        "body" => Str::limit($last->body, 60),
+                        "body" => $last->body !== "" ? Str::limit($last->body, 60) : "Sent an attachment",
                         "mine" => (int) $last->sender_id === (int) $me,
                         "created_at" => $last->created_at,
                     ] : null,
@@ -87,7 +89,7 @@ class ChatController extends ModuleController
         }
 
         $me = $this->member()->user_id;
-        $query = Message::between($me, $partner->user_id);
+        $query = Message::between($me, $partner->user_id)->with("attachments");
 
         if (request()->filled("after_id"))
         {
@@ -115,7 +117,8 @@ class ChatController extends ModuleController
     {
         $validator = Validator::make(request()->all(), [
             "user_id" => "required",
-            "body" => "required|string|max:5000",
+            "body" => "nullable|string|max:5000",
+            ...AttachmentService::rules(),
         ]);
 
         if ($validator->fails())
@@ -130,11 +133,28 @@ class ChatController extends ModuleController
             return $this->error("Member not found.");
         }
 
-        $message = Message::create([
-            "sender_id" => $this->member()->user_id,
-            "receiver_id" => $partner->user_id,
-            "body" => trim(request()->body),
-        ]);
+        $body = trim((string) request()->body);
+        $files = request()->file("attachments", []);
+
+        if ($body === "" && count($files) === 0)
+        {
+            return $this->error("Write a message or attach a file.");
+        }
+
+        // the message and its files are saved together or not at all
+        $message = DB::transaction(function () use ($partner, $body, $files) {
+            $message = Message::create([
+                "sender_id" => $this->member()->user_id,
+                "receiver_id" => $partner->user_id,
+                "body" => $body,
+            ]);
+
+            AttachmentService::store($message, $files);
+
+            return $message;
+        });
+
+        $message->load("attachments");
 
         return response()->json([
             "status" => "success",
@@ -170,6 +190,7 @@ class ChatController extends ModuleController
             "id" => $message->id,
             "sender_id" => $message->sender_id,
             "body" => $message->body,
+            "attachments" => AttachmentService::json($message),
             "created_at" => $message->created_at,
         ];
     }

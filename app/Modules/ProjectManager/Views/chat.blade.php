@@ -8,6 +8,8 @@
 
 {{-- @push runs after script.js and the theme's app.js are loaded --}}
 @push ("scripts")
+    @include ("ProjectManager::partials/attachments-ui")
+
     <script type="text/babel">
         // all styles of this component live here (no inline style objects in the JSX)
         const style = {
@@ -45,6 +47,7 @@
             const [search, set_search] = React.useState("");
             const [loading, set_loading] = React.useState(true);
             const [sending, set_sending] = React.useState(false);
+            const [files, set_files] = React.useState([]);
 
             // refs keep the newest values for the polling timer (state would be stale inside it)
             const active_ref = React.useRef(null);
@@ -125,7 +128,7 @@
 
                 const body = draft.trim();
 
-                if (!body || !active) {
+                if ((!body && files.length === 0) || !active) {
                     return;
                 }
 
@@ -133,9 +136,11 @@
 
                 await ajax("/api/project-manager/chat/send", to_form_data({
                     user_id: active.user_id,
-                    body: body
+                    body: body,
+                    attachments: files
                 }), function (response) {
                     set_draft("");
+                    set_files([]);
                     add_messages([response.chat_message]);
                     load_people(true);
                 });
@@ -284,6 +289,7 @@
                                                         <div style={ style.bubble }
                                                             className={ "rounded px-3 py-2 " + (mine ? "bg-primary text-white" : "bg-light border") }>
                                                             { message.body }
+                                                            <AttachmentList attachments={ message.attachments } mine={ mine } />
                                                         </div>
 
                                                         <span className="text-muted small">
@@ -295,6 +301,8 @@
                                         </div>
 
                                         <form className="card-footer" onSubmit={ send }>
+                                            <AttachmentPicker files={ files } on_change={ set_files } disabled={ sending } />
+
                                             <div className="d-flex gap-2">
                                                 <textarea className="form-control" rows="2" style={ style.draft }
                                                     placeholder="Type a message (Enter to send, Shift+Enter for a new line)"
@@ -302,7 +310,7 @@
                                                     onChange={ function (event) { set_draft(event.target.value); } }
                                                     onKeyDown={ on_draft_key_down }></textarea>
 
-                                                <button type="submit" className="btn btn-primary" disabled={ sending || !draft.trim() }>
+                                                <button type="submit" className="btn btn-primary" disabled={ sending || (!draft.trim() && files.length === 0) }>
                                                     Send
                                                 </button>
                                             </div>

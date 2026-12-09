@@ -6,6 +6,7 @@ use Illuminate\Validation\Rule;
 
 use App\Modules\ProjectManager\Models\Project;
 use App\Modules\ProjectManager\Models\Task;
+use App\Modules\ProjectManager\Services\AttachmentService;
 
 use Validator;
 
@@ -184,8 +185,12 @@ class TaskController extends ModuleController
             return $this->error("Only managers or the person who created the task can delete it.");
         }
 
-        // the task chat is removed by the database (cascade)
+        // the chat rows are removed by the database (cascade), the files by us
+        $paths = AttachmentService::pathsForTasks([$task->id]);
+
         $task->delete();
+
+        AttachmentService::deleteFiles($paths);
 
         return response()->json([
             "status" => "success",
