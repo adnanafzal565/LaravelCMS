@@ -36,6 +36,29 @@ class Message extends Model
         return $this->belongsTo(Task::class);
     }
 
+        // private (one-to-one) messages only; task chat messages have a task_id
+    public function scopeDirect(Builder $query): Builder
+    {
+        return $query->whereNull("task_id")->whereNotNull("receiver_id");
+    }
+
+    // every private message the user sent or received
+    public function scopeInvolving(Builder $query, $user_id): Builder
+    {
+        return $query->direct()->where(function (Builder $query) use ($user_id) {
+            $query->where("sender_id", $user_id)->orWhere("receiver_id", $user_id);
+        });
+    }
+
+    // the private conversation between two users, in both directions
+    public function scopeBetween(Builder $query, $user_a, $user_b): Builder
+    {
+        return $query->direct()->where(function (Builder $query) use ($user_a, $user_b) {
+            $query->where(fn (Builder $q) => $q->where("sender_id", $user_a)->where("receiver_id", $user_b))
+                ->orWhere(fn (Builder $q) => $q->where("sender_id", $user_b)->where("receiver_id", $user_a));
+        });
+    }
+
     // private messages sent to the user that are still unread
     public function scopeUnreadFor(Builder $query, $user_id): Builder
     {

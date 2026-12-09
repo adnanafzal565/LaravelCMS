@@ -92,3 +92,48 @@ function is_past_due(value, finished) {
 
     return value < new Date().toISOString().slice(0, 10);
 }
+
+
+// ---- background requests (chat polling) ----
+
+// Same as ajax() but never shows an error popup, so a failed background
+// request does not interrupt the user every few seconds.
+async function ajax_silent(url, values, onSuccess) {
+    try {
+        const response = await axios.post(
+            baseUrl + url,
+            to_form_data(values || {}),
+            { headers: { Authorization: "Bearer " + localStorage.getItem(accessTokenKey) } }
+        );
+
+        if (response.data.status == "success") {
+            onSuccess?.(response.data);
+        }
+    } catch (exp) {
+        // ignored on purpose, the next poll tries again
+    }
+}
+
+// ---- unread chat messages badge in the sidebar ----
+
+function pm_update_chat_badge(count) {
+    const badge = document.getElementById("pm-chat-badge");
+
+    if (!badge) {
+        return;
+    }
+
+    badge.innerText = count;
+    badge.classList.toggle("d-none", !count);
+}
+
+async function pm_refresh_unread() {
+    await ajax_silent("/api/project-manager/chat/unread", null, function (response) {
+        pm_update_chat_badge(response.unread);
+    });
+}
+
+if (pm_is_shell) {
+    pm_refresh_unread();
+    setInterval(pm_refresh_unread, 15000);
+}

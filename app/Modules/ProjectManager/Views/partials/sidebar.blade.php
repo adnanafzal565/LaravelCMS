@@ -16,6 +16,11 @@
         <li class="nav-item">
             <a class="nav-link {{ ($uri === 'project-manager' ? $path === $uri : str_starts_with($path, $uri)) ? 'active' : '' }}" href="{{ url($uri) }}">
                 <i class="fa-solid {{ $link[1] }}"></i> {{ $link[0] }}
+
+                @if ($uri === "project-manager/chat")
+                    {{-- filled in by the theme's app.js --}}
+                    <span id="pm-chat-badge" class="badge bg-danger ms-1 d-none"></span>
+                @endif
             </a>
         </li>
     @endforeach

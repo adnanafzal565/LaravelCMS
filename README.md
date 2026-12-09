@@ -1,444 +1,59 @@
-# Adnan Tech
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Official source code for **https://adnan-tech.com**.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
-This repository contains the Laravel application that powers my website, where I publish software products, technical articles, developer resources, and online tools.
+## About Laravel
 
-## About
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-Adnan Tech is a platform dedicated to helping developers build better applications through practical resources and ready-to-use solutions.
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-The website includes:
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-- 🛒 Premium Laravel products
-- 📦 Source code packages
-- 📝 Technical blog posts and tutorials
-- 🛠️ Online developer tools
-- 📚 Programming guides and resources
-- 🚀 New projects and experiments
+## Learning Laravel
 
-## Tech Stack
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
 
-- Laravel
-- PHP
-- MySQL
-- Bootstrap 5
-- JavaScript
-- HTML5
-- CSS3
-- React
+If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-## Repository Status
+## Laravel Sponsors
 
-This project is currently under active development.
+We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-Features, architecture, and documentation will continue to evolve as the website grows.
+### Premium Partners
 
-## Website
+- **[Vehikl](https://vehikl.com)**
+- **[Tighten Co.](https://tighten.co)**
+- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
+- **[64 Robots](https://64robots.com)**
+- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
+- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
+- **[Redberry](https://redberry.international/laravel-development)**
+- **[Active Logic](https://activelogic.com)**
 
-Visit the live website:
+## Contributing
 
-**https://adnan-tech.com**
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
-# Job Runner API
+## Code of Conduct
 
-Run developer-defined webhooks through a simple API.
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-The Job Runner allows developers to register their own endpoint, receive a unique job URL, and trigger that endpoint through the API.
+## Security Vulnerabilities
 
-When a developer calls the job URL, the API:
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-1. Finds the registered endpoint.
-2. Sends the request data to the developer's endpoint.
-3. The developer's application performs the required action.
+## License
 
-## How It Works
-
-```text
-Your Application
-      |
-      | POST /jobs/{job_id}/run
-      | JSON data
-      v
-Job Runner API
-      |
-      | Request to registered endpoint
-      | JSON/data
-      v
-Developer's Endpoint
-      |
-      | Performs action
-_________________________
-```
-
-## 1. Create an Endpoint
-
-Register your endpoint with the API.
-
-For example, your application has:
-
-```text
-https://example.com/api/webhook
-```
-
-Register this endpoint.
-
-The API will provide you with a URL similar to:
-
-```text
-https://adnan-tech.com/apps/job_runner/jobs/2/run
-```
-
-This is the URL your application will call whenever you want the registered endpoint to execute.
-
-## 2. Generate a Webhook Secret
-
-Generate a webhook secret from the API.
-
-The API returns the secret only once:
-
-```json
-{
-    "status": "success",
-    "message": "Copy this secret now — it will not be shown again.",
-    "secret": "whsec_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-}
-```
-
-Store this secret securely in your application.
-
-For example:
-
-```env
-WEBHOOK_SECRET=whsec_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-The secret should never be committed to your repository.
-
-## 3. Trigger Your Endpoint
-
-Call the job URL provided by the API:
-
-```bash
-curl -X POST "https://adnan-tech.com/apps/job_runner/jobs/2/run" \
-    -H "X-API-KEY: YOUR_API_KEY" \
-    -H "Content-Type: application/json" \
-    -d '{
-        "name": "John Doe",
-        "email": "john@example.com"
-    }'
-```
-
-The request data will be forwarded to your registered endpoint.
-
-## 4. Receive the Webhook
-
-Your endpoint receives the data together with the webhook secret.
-
-The secret is sent using the:
-
-```http
-X-Webhook-Secret
-```
-
-header.
-
-Example Laravel endpoint:
-
-```php
-
-// routes/api.php
-
-use Illuminate\Support\Facades\Route;
-
-Route::post("/webhook", function () {
-    $secret = request()->header('X-Webhook-Secret');
-
-    if (empty($secret)) {
-        return response()->json([
-            'status' => 'error',
-            'message' => 'No secret.'
-        ]);
-    }
-
-    if (!hash_equals(env("WEBHOOK_SECRET"), $secret)) {
-        return response()->json([
-            'status' => 'error',
-            'message' => 'Unauthorized.',
-        ]);
-    }
-
-    return response()->json([request()->all()]);
-});
-```
-
-And in `.env`:
-
-```env
-WEBHOOK_SECRET=whsec_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-```
-
-## Request Data
-
-If you trigger the job with:
-
-```json
-{
-    "name": "John Doe",
-    "email": "john@example.com"
-}
-```
-
-your registered endpoint receives the same data.
-
-The webhook secret is provided separately through the `X-Webhook-Secret` header.
-
-This keeps the secret separate from the application payload.
-
-## Security
-
-### Keep Your API Key Secret
-
-Your API key authenticates requests to the Job Runner API.
-
-Never expose it in frontend JavaScript, public repositories, or client-side applications.
-
-Store it securely:
-
-```env
-API_KEY=your_api_key
-```
-
-### Keep Your Webhook Secret Secret
-
-Your webhook secret authenticates requests coming from the Job Runner to your endpoint.
-
-Store it in an environment variable:
-
-```env
-WEBHOOK_SECRET=whsec_...
-```
-
-Never commit it to Git.
-
-### Verify the Webhook Secret
-
-Always verify the `X-Webhook-Secret` header before processing the webhook.
-
-Use a constant-time comparison such as:
-
-```php
-hash_equals($expected_secret, $received_secret)
-```
-
-Do not process the webhook before authentication succeeds.
-
-### Use HTTPS
-
-Your registered endpoint should use HTTPS:
-
-```text
-https://example.com/api/webhook
-```
-
-Avoid sending webhook secrets over plain HTTP in production.
-
-## Endpoint Responses
-
-Your endpoint should return a normal HTTP response.
-
-For example:
-
-```json
-{
-    "status": "success",
-    "message": "Webhook processed successfully."
-}
-```
-
-The Job Runner API can return your endpoint's response to the application that triggered the job.
-
-For example:
-
-```json
-{
-    "status": "success",
-    "message": "Webhook processed successfully."
-}
-```
-
-HTTP status codes from your endpoint are also preserved.
-
-## Failed Webhooks
-
-If your endpoint returns an unsuccessful HTTP status code, the job execution is considered unsuccessful.
-
-For example:
-
-```http
-HTTP/1.1 401 Unauthorized
-```
-
-or:
-
-```http
-HTTP/1.1 500 Internal Server Error
-```
-
-The API records the execution result, response, and execution duration.
-
-## Execution History
-
-Each job execution can be recorded with information such as:
-
-- Request payload
-- Response
-- Execution status
-- Execution duration
-- Job
-- Timestamp
-
-This allows you to inspect previous webhook executions and troubleshoot failed requests.
-
-## Example Use Case
-
-Suppose you have an application that needs to trigger an action whenever a new customer registers.
-
-You register:
-
-```text
-https://yourapp.com/api/webhooks/customer-created
-```
-
-The API gives you:
-
-```text
-https://adnan-tech.com/apps/job_runner/jobs/2/run
-```
-
-Your application then calls:
-
-```bash
-curl -X POST "https://adnan-tech.com/apps/job_runner/jobs/2/run" \
-    -H "X-API-KEY: YOUR_API_KEY" \
-    -H "Content-Type: application/json" \
-    -d '{
-        "name": "John Doe",
-        "email": "john@example.com"
-    }'
-```
-
-The Job Runner calls:
-
-```text
-https://yourapp.com/api/webhooks/customer-created
-```
-
-with:
-
-```http
-X-Webhook-Secret: whsec_...
-```
-
-and:
-
-```json
-{
-    "name": "John Doe",
-    "email": "john@example.com"
-}
-```
-
-Your application verifies the secret and performs the required action.
-
-## Why Use It?
-
-The Job Runner separates **triggering an action** from **implementing the action**.
-
-Your application only needs to call one API endpoint. The registered endpoint contains the actual business logic.
-
-This makes it useful for:
-
-- Triggering background workflows
-- Connecting different applications
-- Running custom automation
-- Calling internal APIs
-- Triggering notifications
-- Executing custom business logic
-- Connecting third-party services to your own application
-
-## Summary
-
-The basic workflow is:
-
-```text
-1. Register your endpoint
-2. Receive your job URL
-3. Generate your webhook secret
-4. Store the secret securely
-5. Call your job URL with your API key
-6. Receive the request on your endpoint
-7. Verify X-Webhook-Secret
-8. Perform your action
-9. Return your response
-```
-
-Your endpoint remains completely under your control. The Job Runner simply provides the authenticated mechanism for triggering it.
-
-# Email Template API
-
-Building transactional emails can be tedious. You have to design the HTML, create a plain-text version, add variables, test the template, and repeat the process for every type of email.
-
-This API makes that easier by providing ready-to-use email templates that you can render directly from your application.
-
-## Features
-
-- Ready-made templates for authentication, e-commerce, SaaS, notifications, support, security, marketing, and more.
-- Customize existing templates or create your own.
-- Add dynamic variables to your templates.
-- Automatically detect variables from your HTML.
-- Get the rendered HTML through a simple API request.
-- HTML and plain-text versions.
-- Real-time template preview.
-- API key management and usage tracking.
-- Request history.
-- Code examples for PHP, JavaScript, TypeScript, Python, Node.js, Java, C#, Go, and cURL.
-- Rate limiting.
-
-## How It Works
-
-1. Create an API key.
-2. Select or create a template.
-3. Add your variables.
-4. Send the variables to the API.
-5. Get the rendered HTML back.
-
-```javascript
-const response = await fetch("YOUR_API_ENDPOINT", {
-    method: "POST",
-    headers: {
-        "X-API-KEY": "YOUR_API_KEY",
-        "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-        variables: {
-            name: "John",
-            verification_code: "123456"
-        }
-    })
-});
-
-const html = await response.text();
-```
-
-### Contributing
-
-This repository is primarily maintained by Adnan Afzal. At this stage, external contributions are not being accepted.
-
-### License
-
-Copyright © Adnan Tech.
-
-All rights reserved.
-
-The source code in this repository may not be copied, redistributed, or used commercially without prior written permission.
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
