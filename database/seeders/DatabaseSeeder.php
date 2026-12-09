@@ -63,7 +63,7 @@ class DatabaseSeeder extends Seeder
                 ->insertGetId([
                     "menu_id" => $id,
                     "title" => "Home",
-                    "url" => "https://adnan-tech.com",
+                    "url" => url("/"),
                     "order" => 1,
                     "created_at" => now()->utc(),
                     "updated_at" => now()->utc()
@@ -73,7 +73,7 @@ class DatabaseSeeder extends Seeder
                 ->insertGetId([
                     "menu_id" => $id,
                     "title" => "About",
-                    "url" => "https://adnan-tech.com/about",
+                    "url" => url("/about"),
                     "order" => 2,
                     "created_at" => now()->utc(),
                     "updated_at" => now()->utc()
@@ -83,7 +83,7 @@ class DatabaseSeeder extends Seeder
                 ->insertGetId([
                     "menu_id" => $id,
                     "title" => "Contact us",
-                    "url" => "https://adnan-tech.com/contact",
+                    "url" => url("/contact"),
                     "order" => 3,
                     "created_at" => now()->utc(),
                     "updated_at" => now()->utc()
@@ -155,7 +155,7 @@ class DatabaseSeeder extends Seeder
             "youtube" => "https://youtube.com/c/AdnanAfzal565",
             "github" => "https://github.com/adnanafzal565",
             "linkedin" => "https://www.linkedin.com/in/adnan-afzal-88612110a/",
-            "email" => "support@adnan-tech.com",
+            "email" => "adnanafzal565@gmail.com",
             "whatsapp" => "+923156041304",
             "admin_email" => "adnanafzal565@gmail.com"
         ];
