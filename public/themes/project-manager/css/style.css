@@ -30,7 +30,7 @@ body { background: #f6f7fb; }
 
 .pm-lock { font-size: .75rem; opacity: .7; margin-left: .25rem; }
 
-.pm-content { flex: 1; min-width: 0; }
+.pm-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
 .pm-topbar {
     background: #fff; border-bottom: 1px solid #e5e7eb;
@@ -38,11 +38,22 @@ body { background: #f6f7fb; }
 }
 .pm-topbar a { text-decoration: none; }
 
-.pm-main { padding: 1.5rem; }
+.pm-main { padding: 1.5rem; flex: 1; }
 
 .pm-stat-number { font-size: 2rem; font-weight: 700; }
 
+/* ---- footer ---- */
+.pm-footer {
+    padding: 1rem 1.5rem; border-top: 1px solid #e5e7eb; background: #fff;
+    color: #6b7280; font-size: .875rem; text-align: center;
+}
+.pm-footer a { color: var(--pm-primary); text-decoration: none; }
+.pm-footer a:hover { text-decoration: underline; }
+.pm-footer-premium { margin-top: .25rem; }
+
 /* ---- guest layout ---- */
+.pm-guest { min-height: 100vh; display: flex; flex-direction: column; }
+.pm-guest main { flex: 1; }
 .pm-brand-guest { font-weight: 700; font-size: 1.15rem; text-decoration: none; color: #111827; }
 
 /* ---- small screens: sidebar on top ---- */

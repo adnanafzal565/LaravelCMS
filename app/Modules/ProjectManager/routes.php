@@ -76,23 +76,26 @@ Route::middleware([ActiveTheme::class, "auth:sanctum", UserAuth::class, EnsureMe
     });
 
 // ---- Premium ----
-// With premium code: Premium/routes.php defines its own page + data routes.
-// Without it: the same urls show a locked page, so menu links never change.
+// With premium code: Premium/routes.php defines the real page + data routes
+// of the features that are built.
 $premium_routes = __DIR__ . "/Premium/routes.php";
 
 if (is_premium() && file_exists($premium_routes))
 {
     require $premium_routes;
 }
-else
-{
-    Route::middleware(["web", ActiveTheme::class])
-        ->prefix("project-manager")
-        ->group(function () {
-            foreach (array_keys(config("project_manager.premium_features")) as $feature)
+
+// Every premium feature WITHOUT real code shows a locked page on the same url,
+// so menu links never change between editions.
+Route::middleware(["web", ActiveTheme::class])
+    ->prefix("project-manager")
+    ->group(function () {
+        foreach (array_keys(config("project_manager.premium_features")) as $feature)
+        {
+            if (!has_premium("project_manager", $feature))
             {
                 Route::get("/{$feature}", [LockedController::class, "show"])
                     ->defaults("feature", $feature);
             }
-        });
-}
+        }
+    });

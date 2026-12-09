@@ -19,6 +19,7 @@ if (!function_exists("is_premium"))
 {
     function is_premium(): bool
     {
+        // return false;
         return config("edition.mode") === "premium";
     }
 }

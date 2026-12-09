@@ -59,9 +59,12 @@
                 <main class="pm-main">
                     @yield("main")
                 </main>
+
+                @include ("theme::layouts/footer")
             </div>
         </div>
     @else
+        <div class="pm-guest">
         <header class="container py-3 d-flex justify-content-between align-items-center">
             <a class="pm-brand-guest" href="{{ route('home') }}">{{ site_title() }}</a>
 
@@ -82,6 +85,9 @@
         <main>
             @yield("main")
         </main>
+
+        @include ("theme::layouts/footer")
+        </div>
     @endif
 
     <script src="{{ asset('/js/jquery.js') }}"></script>

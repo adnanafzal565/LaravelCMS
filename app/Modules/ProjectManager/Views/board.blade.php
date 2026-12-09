@@ -10,6 +10,11 @@
 @push ("scripts")
     @include ("ProjectManager::partials/attachments-ui")
 
+    {{-- premium: defines the TaskTime component (it does not exist in the free edition) --}}
+    @if (has_premium("project_manager", "time-tracking"))
+        @include ("ProjectManagerPremium::task-time")
+    @endif
+
     <script type="text/babel">
         // all styles of this component live here (no inline style objects in the JSX)
         const style = {
@@ -216,6 +221,7 @@
             const [form, set_form] = React.useState(null);
             const [saving, set_saving] = React.useState(false);
             const [chat_task, set_chat_task] = React.useState(null);
+            const [time_task, set_time_task] = React.useState(null);
 
             const fetch_board = React.useCallback(async function () {
                 await ajax("/api/project-manager/tasks/fetch", to_form_data({
@@ -496,6 +502,11 @@
                             on_close={ function () { set_chat_task(null); fetch_board(); } } />
                     ) }
 
+                    { time_task && typeof TaskTime !== "undefined" && (
+                        <TaskTime key={ time_task.id } task={ time_task } me={ me }
+                            on_close={ function () { set_time_task(null); } } />
+                    ) }
+
                     <div className="row g-3">
                         { statuses.map(function (status, status_index) {
                             return (
@@ -563,6 +574,21 @@
                                                                     onClick={ function () { set_chat_task(task); } }>
                                                                     Chat ({ task.messages_count })
                                                                 </button>
+
+                                                                { can_edit && (typeof TaskTime !== "undefined"
+                                                                    ? (
+                                                                        <button type="button" className="btn btn-sm btn-link p-0 ms-3"
+                                                                            onClick={ function () { set_time_task(task); } }>
+                                                                            Time
+                                                                        </button>
+                                                                    )
+                                                                    : (
+                                                                        <a href={ baseUrl + "/project-manager/time-tracking" }
+                                                                            className="btn btn-sm btn-link p-0 ms-3 text-muted text-decoration-none"
+                                                                            title="Time tracking is a premium feature">
+                                                                            <i className="fa-solid fa-lock"></i> Time
+                                                                        </a>
+                                                                    )) }
                                                             </div>
 
                                                             { can_edit && (
