@@ -28,6 +28,7 @@ class TaskController extends ModuleController
     {
         $tasks = Task::whereHas("project", fn ($query) => $query->visibleTo($this->member()))
             ->with(["project:id,name", "assignees:id,name"])
+            ->withCount("messages")
             ->latest("id")
             ->limit(500)
             ->get()
@@ -58,6 +59,7 @@ class TaskController extends ModuleController
 
         $tasks = $project->tasks()
             ->with("assignees:id,name")
+            ->withCount("messages")
             ->orderBy("id")
             ->get()
             ->map(fn (Task $task) => $this->task_json($task));
@@ -246,6 +248,7 @@ class TaskController extends ModuleController
             "priority" => $task->priority,
             "due_date" => $task->due_date?->format("Y-m-d"),
             "created_by" => $task->created_by,
+            "messages_count" => $task->messages_count ?? 0,
             "project" => $task->relationLoaded("project") ? ["id" => $task->project->id, "name" => $task->project->name] : null,
             "assignees" => $task->assignees->map(fn ($user) => ["id" => $user->id, "name" => $user->name])->values(),
         ];

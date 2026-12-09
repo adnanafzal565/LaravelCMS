@@ -19,7 +19,10 @@
             },
             columnBody: { minHeight: "90px" },
             teamBox: { maxHeight: "170px", overflowY: "auto" },
-            actions: { whiteSpace: "nowrap" }
+            actions: { whiteSpace: "nowrap" },
+            chatBox: { height: "320px", overflowY: "auto" },
+            bubble: { maxWidth: "75%", whiteSpace: "pre-wrap", wordBreak: "break-word" },
+            draft: { resize: "none" }
         };
 
         const status_labels = {
@@ -41,6 +44,156 @@
             completed: "bg-secondary"
         };
 
+        // The chat of one task. Polls for new messages while it is open.
+        function TaskChat(props) {
+            const task = props.task;
+
+            const [messages, set_messages] = React.useState([]);
+            const [can_post, set_can_post] = React.useState(false);
+            const [draft, set_draft] = React.useState("");
+            const [sending, set_sending] = React.useState(false);
+
+            const last_id_ref = React.useRef(0);
+            const box_ref = React.useRef(null);
+
+            // adds messages we do not have yet and remembers the newest id
+            const add_messages = React.useCallback(function (new_messages) {
+                set_messages(function (current) {
+                    const known = new Set(current.map(function (message) { return message.id; }));
+                    const added = new_messages.filter(function (message) { return !known.has(message.id); });
+
+                    return added.length > 0 ? [...current, ...added] : current;
+                });
+
+                new_messages.forEach(function (message) {
+                    last_id_ref.current = Math.max(last_id_ref.current, message.id);
+                });
+            }, []);
+
+            // silent = true for background polling (no error popups)
+            const load_messages = React.useCallback(async function (silent) {
+                const values = { task_id: task.id };
+
+                if (silent) {
+                    values.after_id = last_id_ref.current;
+                }
+
+                const on_success = function (response) {
+                    set_can_post(response.can_post);
+                    add_messages(response.messages);
+                };
+
+                if (silent) {
+                    await ajax_silent("/api/project-manager/task-chat/messages", values, on_success);
+                } else {
+                    await ajax("/api/project-manager/task-chat/messages", to_form_data(values), on_success);
+                }
+            }, [task.id, add_messages]);
+
+            async function send(event) {
+                event.preventDefault();
+
+                const body = draft.trim();
+
+                if (!body) {
+                    return;
+                }
+
+                set_sending(true);
+
+                await ajax("/api/project-manager/task-chat/send", to_form_data({
+                    task_id: task.id,
+                    body: body
+                }), function (response) {
+                    set_draft("");
+                    add_messages([response.chat_message]);
+                });
+
+                set_sending(false);
+            }
+
+            // Enter sends, Shift+Enter adds a new line
+            function on_draft_key_down(event) {
+                if (event.key === "Enter" && !event.shiftKey) {
+                    send(event);
+                }
+            }
+
+            React.useEffect(function () {
+                load_messages(false);
+
+                const timer = setInterval(function () {
+                    load_messages(true);
+                }, 4000);
+
+                return function () {
+                    clearInterval(timer);
+                };
+            }, [load_messages]);
+
+            // keep the newest message in view
+            React.useEffect(function () {
+                const box = box_ref.current;
+
+                if (box) {
+                    box.scrollTop = box.scrollHeight;
+                }
+            }, [messages]);
+
+            return (
+                <div className="card mb-4">
+                    <div className="card-header d-flex justify-content-between align-items-center">
+                        <span>Chat: <strong>{ task.title }</strong></span>
+
+                        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={ props.on_close }>
+                            Close
+                        </button>
+                    </div>
+
+                    <div className="card-body" style={ style.chatBox } ref={ box_ref }>
+                        { messages.length === 0 && (
+                            <p className="text-muted text-center my-4">No messages on this task yet.</p>
+                        ) }
+
+                        { messages.map(function (message) {
+                            const mine = message.sender_id === props.me.user_id;
+
+                            return (
+                                <div key={ message.id } className={ "d-flex flex-column mb-2 " + (mine ? "align-items-end" : "align-items-start") }>
+                                    <span className="text-muted small">{ mine ? "You" : message.sender_name }</span>
+
+                                    <div style={ style.bubble }
+                                        className={ "rounded px-3 py-2 " + (mine ? "bg-primary text-white" : "bg-light border") }>
+                                        { message.body }
+                                    </div>
+
+                                    <span className="text-muted small">
+                                        { new Date(message.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) }
+                                    </span>
+                                </div>
+                            );
+                        }) }
+                    </div>
+
+                    { can_post && (
+                        <form className="card-footer" onSubmit={ send }>
+                            <div className="d-flex gap-2">
+                                <textarea className="form-control" rows="2" style={ style.draft }
+                                    placeholder="Write a message (Enter to send, Shift+Enter for a new line)"
+                                    value={ draft }
+                                    onChange={ function (event) { set_draft(event.target.value); } }
+                                    onKeyDown={ on_draft_key_down }></textarea>
+
+                                <button type="submit" className="btn btn-primary" disabled={ sending || !draft.trim() }>
+                                    Send
+                                </button>
+                            </div>
+                        </form>
+                    ) }
+                </div>
+            );
+        }
+
         function BoardApp() {
             const project_id = document.getElementById("board-app").dataset.projectId;
 
@@ -54,6 +207,7 @@
             const [only_mine, set_only_mine] = React.useState(false);
             const [form, set_form] = React.useState(null);
             const [saving, set_saving] = React.useState(false);
+            const [chat_task, set_chat_task] = React.useState(null);
 
             const fetch_board = React.useCallback(async function () {
                 await ajax("/api/project-manager/tasks/fetch", to_form_data({
@@ -329,6 +483,11 @@
                         </form>
                     ) }
 
+                    { chat_task && (
+                        <TaskChat key={ chat_task.id } task={ chat_task } me={ me }
+                            on_close={ function () { set_chat_task(null); fetch_board(); } } />
+                    ) }
+
                     <div className="row g-3">
                         { statuses.map(function (status, status_index) {
                             return (
@@ -389,6 +548,13 @@
                                                                         ? task.assignees.map(function (user) { return user.name; }).join(", ")
                                                                         : "Unassigned" }
                                                                 </div>
+                                                            </div>
+
+                                                            <div className="mt-2">
+                                                                <button type="button" className="btn btn-sm btn-link p-0"
+                                                                    onClick={ function () { set_chat_task(task); } }>
+                                                                    Chat ({ task.messages_count })
+                                                                </button>
                                                             </div>
 
                                                             { can_edit && (

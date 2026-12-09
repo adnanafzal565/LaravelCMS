@@ -36,7 +36,13 @@ class Message extends Model
         return $this->belongsTo(Task::class);
     }
 
-        // private (one-to-one) messages only; task chat messages have a task_id
+    // the chat of one task
+    public function scopeForTask(Builder $query, $task_id): Builder
+    {
+        return $query->where("task_id", $task_id);
+    }
+
+    // private (one-to-one) messages only; task chat messages have a task_id
     public function scopeDirect(Builder $query): Builder
     {
         return $query->whereNull("task_id")->whereNotNull("receiver_id");
