@@ -13,6 +13,7 @@ use App\Modules\ProjectManager\Controllers\TaskController;
 use App\Modules\ProjectManager\Controllers\ChatController;
 use App\Modules\ProjectManager\Controllers\TaskChatController;
 use App\Modules\ProjectManager\Controllers\AttachmentController;
+use App\Modules\ProjectManager\Controllers\InvoiceController;
 
 // This site authenticates with Sanctum bearer tokens (not sessions), like /profile:
 //   1. page routes are public GET "shells"; the browser loads the data afterwards
@@ -32,6 +33,9 @@ Route::middleware(["web", ActiveTheme::class])
         Route::get("/projects/{id}", [TaskController::class, "board"])->whereNumber("id");
 
         Route::get("/tasks", [TaskController::class, "index"]);
+
+        Route::get("/invoices", [InvoiceController::class, "index"]);
+        Route::get("/invoices/{id}", [InvoiceController::class, "page"])->whereNumber("id");
 
         Route::get("/chat", [ChatController::class, "index"]);
 
@@ -64,6 +68,15 @@ Route::middleware([ActiveTheme::class, "auth:sanctum", UserAuth::class, EnsureMe
         Route::get("/attachments/{id}", [AttachmentController::class, "download"])->whereNumber("id");
         Route::post("/task-chat/messages", [TaskChatController::class, "messages"]);
         Route::post("/task-chat/send", [TaskChatController::class, "send"]);
+
+        Route::post("/invoices/fetch", [InvoiceController::class, "fetch"]);
+        Route::post("/invoices/show", [InvoiceController::class, "show"]);
+        Route::post("/invoices/store", [InvoiceController::class, "store"]);
+        Route::post("/invoices/update", [InvoiceController::class, "update"]);
+        Route::post("/invoices/send", [InvoiceController::class, "send"]);
+        Route::post("/invoices/pay", [InvoiceController::class, "pay"]);
+        Route::post("/invoices/void", [InvoiceController::class, "void"]);
+        Route::post("/invoices/delete", [InvoiceController::class, "delete"]);
 
         Route::post("/tasks/list", [TaskController::class, "list"]);
         Route::post("/tasks/fetch", [TaskController::class, "fetch"]);

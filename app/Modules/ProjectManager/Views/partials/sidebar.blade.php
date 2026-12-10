@@ -7,6 +7,7 @@
         "project-manager/members" => ["Members", "fa-users"],
         "project-manager/projects" => ["Projects", "fa-folder-open"],
         "project-manager/tasks" => ["Tasks", "fa-list-check"],
+        "project-manager/invoices" => ["Invoices", "fa-file-invoice-dollar"],
         "project-manager/chat" => ["Chat", "fa-comments"],
     ];
 @endphp

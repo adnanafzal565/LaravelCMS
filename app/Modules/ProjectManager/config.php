@@ -14,11 +14,6 @@ return [
     // Shown as locked in free, real in premium.
     // "controller" is how has_premium() confirms the premium code exists.
     "premium_features" => [
-        "invoices" => [
-            "name" => "Invoices",
-            "description" => "Create and send invoices to your clients.",
-            "controller" => P\InvoiceController::class,
-        ],
         "ledger" => [
             "name" => "Client Ledger",
             "description" => "A full financial ledger for each client.",
