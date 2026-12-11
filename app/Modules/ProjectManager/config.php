@@ -14,10 +14,10 @@ return [
     // Shown as locked in free, real in premium.
     // "controller" is how has_premium() confirms the premium code exists.
     "premium_features" => [
-        "ledger" => [
-            "name" => "Client Ledger",
-            "description" => "A full financial ledger for each client.",
-            "controller" => P\LedgerController::class,
+        "ledger-reports" => [
+            "name" => "Advanced Ledger",
+            "description" => "Record partial payments, credit notes and extra charges, plus aging report, statements and CSV export.",
+            "controller" => P\LedgerReportController::class,
         ],
         "payment-links" => [
             "name" => "Payment Links",

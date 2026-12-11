@@ -10,6 +10,7 @@ use App\Modules\ProjectManager\Models\Invoice;
 use App\Modules\ProjectManager\Models\Member;
 use App\Modules\ProjectManager\Models\Project;
 use App\Modules\ProjectManager\Services\InvoiceMath;
+use App\Modules\ProjectManager\Services\LedgerService;
 
 use DB;
 use Mail;
@@ -197,6 +198,12 @@ class InvoiceController extends ModuleController
         if (!$invoice || !in_array($invoice->status, ["draft", "sent"], true))
         {
             return $this->error("Only a draft or sent invoice can be voided.");
+        }
+
+        // premium: payments were recorded on this invoice, they have to be deleted first
+        if (($ledger = LedgerService::advanced()) && $ledger::hasPayments($invoice))
+        {
+            return $this->error("This invoice has recorded payments. Delete them in the ledger first.");
         }
 
         DB::transaction(function () use ($invoice) {

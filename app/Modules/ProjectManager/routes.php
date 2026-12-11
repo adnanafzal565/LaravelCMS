@@ -14,6 +14,7 @@ use App\Modules\ProjectManager\Controllers\ChatController;
 use App\Modules\ProjectManager\Controllers\TaskChatController;
 use App\Modules\ProjectManager\Controllers\AttachmentController;
 use App\Modules\ProjectManager\Controllers\InvoiceController;
+use App\Modules\ProjectManager\Controllers\LedgerController;
 
 // This site authenticates with Sanctum bearer tokens (not sessions), like /profile:
 //   1. page routes are public GET "shells"; the browser loads the data afterwards
@@ -36,6 +37,8 @@ Route::middleware(["web", ActiveTheme::class])
 
         Route::get("/invoices", [InvoiceController::class, "index"]);
         Route::get("/invoices/{id}", [InvoiceController::class, "page"])->whereNumber("id");
+
+        Route::get("/ledger", [LedgerController::class, "index"]);
 
         Route::get("/chat", [ChatController::class, "index"]);
 
@@ -77,6 +80,8 @@ Route::middleware([ActiveTheme::class, "auth:sanctum", UserAuth::class, EnsureMe
         Route::post("/invoices/pay", [InvoiceController::class, "pay"]);
         Route::post("/invoices/void", [InvoiceController::class, "void"]);
         Route::post("/invoices/delete", [InvoiceController::class, "delete"]);
+
+        Route::post("/ledger/fetch", [LedgerController::class, "fetch"]);
 
         Route::post("/tasks/list", [TaskController::class, "list"]);
         Route::post("/tasks/fetch", [TaskController::class, "fetch"]);

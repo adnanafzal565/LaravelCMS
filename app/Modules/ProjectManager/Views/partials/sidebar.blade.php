@@ -9,6 +9,7 @@
         "project-manager/tasks" => ["Tasks", "fa-list-check"],
         "project-manager/invoices" => ["Invoices", "fa-file-invoice-dollar"],
         "project-manager/chat" => ["Chat", "fa-comments"],
+        "project-manager/ledger" => ["Ledger", "fa-book"],
     ];
 @endphp
 
