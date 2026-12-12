@@ -3,6 +3,11 @@
 use App\Modules\ProjectManager\Premium\Controllers as P;
 
 return [
+    // Stripe, for the premium payment links. The keys belong in .env, never in this file.
+    "stripe" => [
+        "secret" => env("STRIPE_SECRET_KEY"),
+        "webhook_secret" => env("STRIPE_WEBHOOK_SECRET"),
+    ],
     // Files attached to chat messages. They are saved on the "private" disk
     // (storage/app/private) and can only be downloaded through the API.
     "attachments" => [

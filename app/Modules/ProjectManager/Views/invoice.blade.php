@@ -20,6 +20,11 @@
 
 {{-- PREMIUM: one invoice, readable and printable --}}
 @push ("scripts")
+    {{-- premium: defines InvoicePay (it does not exist in the free edition) --}}
+    @if (has_premium("project_manager", "payment-links"))
+        @includeIf ("ProjectManagerPremium::invoice-pay")
+    @endif
+
     <script type="text/babel">
         // all styles of this component live here (no inline style objects in the JSX)
         const style = {
@@ -80,6 +85,8 @@
                             Print / Save as PDF
                         </button>
                     </div>
+
+                    { typeof InvoicePay !== "undefined" && invoice.status === "sent" && <InvoicePay invoice={ invoice } /> }
 
                     <div className="card" style={ style.document }>
                         <div className="card-body p-4 p-md-5">

@@ -60,10 +60,21 @@
         @endif
     </table>
 
-    @include ("ProjectManager::emails/partials/button", [
-        "url" => $url,
-        "label" => "View invoice",
-    ])
+    @if ($pay_url)
+        @include ("ProjectManager::emails/partials/button", [
+            "url" => $pay_url,
+            "label" => "Pay " . $invoice->money($invoice->total_cents) . " now",
+        ])
+
+        <p style="margin: 0 0 20px 0; font-size: 14px;">
+            or <a href="{{ $url }}" style="color: #4f46e5;">view the invoice</a>
+        </p>
+    @else
+        @include ("ProjectManager::emails/partials/button", [
+            "url" => $url,
+            "label" => "View invoice",
+        ])
+    @endif
 
     @if ($invoice->notes)
         <p style="margin: 0; font-size: 14px; color: #6b7280;">{{ $invoice->notes }}</p>

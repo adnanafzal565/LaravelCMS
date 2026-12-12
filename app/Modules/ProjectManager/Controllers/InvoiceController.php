@@ -130,9 +130,13 @@ class InvoiceController extends ModuleController
         {
             try
             {
+                // premium: a link to pay the invoice online, if Stripe is set up
+                $payments = $this->payments();
+
                 Mail::to($invoice->client->email)->send(new InvoiceMail(
                     invoice: $invoice,
-                    url: url("project-manager/invoices/" . $invoice->id)
+                    url: url("project-manager/invoices/" . $invoice->id),
+                    pay_url: $payments ? $payments::urlFor($invoice) : null
                 ));
             }
             catch (\Throwable $exp)
@@ -366,6 +370,14 @@ class InvoiceController extends ModuleController
         $class = \App\Modules\ProjectManager\Premium\Services\BillableHours::class;
 
         return has_premium("project_manager", "time-tracking") && class_exists($class) ? $class : null;
+    }
+
+    // The premium online-payment code (Stripe payment links), or null in the free edition.
+    private function payments(): ?string
+    {
+        $class = \App\Modules\ProjectManager\Premium\Services\PaymentLinks::class;
+
+        return has_premium("project_manager", "payment-links") && class_exists($class) ? $class : null;
     }
 
     // INV-2026-0001, INV-2026-0002, ... (counting restarts every year)

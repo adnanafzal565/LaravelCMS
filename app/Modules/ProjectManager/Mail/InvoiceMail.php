@@ -14,7 +14,9 @@ class InvoiceMail extends Mailable
 
     public function __construct(
         public Invoice $invoice,
-        public string $url
+        public string $url,
+        // premium: the online payment link (null in the free edition)
+        public ?string $pay_url = null
     ) {
     }
 

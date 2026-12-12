@@ -14,6 +14,11 @@ Amount due:     {{ $invoice->money($invoice->total_cents) }}
 - Tax: {{ $invoice->money($invoice->tax_cents) }}
 @endif
 
+@if ($pay_url)
+Pay online:
+{{ $pay_url }}
+
+@endif
 View the invoice:
 {{ $url }}
 
