@@ -27,7 +27,10 @@
         </li>
     @endforeach
 
-    <li class="pm-nav-heading">Premium</li>
+    {{-- the "Premium" heading only appears in the free edition, where it shows what could be bought --}}
+    @if (!is_premium())
+        <li class="pm-nav-heading">Premium</li>
+    @endif
 
     @foreach (config("project_manager.premium_features") as $key => $feature)
         <li class="nav-item">
