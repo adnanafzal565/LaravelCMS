@@ -11,6 +11,12 @@
         "project-manager/chat" => ["Chat", "fa-comments"],
         "project-manager/ledger" => ["Ledger", "fa-book"],
     ];
+
+    $premium_icons = [
+        "time-tracking" => "fa-stopwatch",
+        "ledger-reports" => "fa-scale-balanced",
+        "payment-links" => "fa-credit-card",
+    ];
 @endphp
 
 <ul class="nav flex-column pm-nav">
@@ -36,7 +42,7 @@
         <li class="nav-item">
             <a class="nav-link {{ str_starts_with($path, 'project-manager/' . $key) ? 'active' : '' }}"
                 href="{{ url('project-manager/' . $key) }}">
-                {{ $feature["name"] }}
+                <i class="fa-solid {{ $premium_icons[$key] ?? 'fa-star' }}"></i> {{ $feature["name"] }}
 
                 @if (!has_premium("project_manager", $key))
                     <i class="fa-solid fa-lock pm-lock"></i>

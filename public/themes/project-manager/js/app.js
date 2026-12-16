@@ -38,6 +38,13 @@ async function pm_load_user() {
             name.innerText = response.user.name || "";
         }
 
+        // the round avatar of the top bar: the first letter of the name
+        const avatar = document.getElementById("pm-user-avatar");
+        if (avatar) {
+            avatar.innerText = (response.user.name || "?").trim().charAt(0).toUpperCase();
+            avatar.title = response.user.name || "";
+        }
+
         // for non-React pages
         if (typeof on_user_fetch !== "undefined") {
             on_user_fetch();

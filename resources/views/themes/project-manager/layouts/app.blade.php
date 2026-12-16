@@ -17,7 +17,7 @@
 
     @stack("head")
 </head>
-<body>
+<body class="pm-app">
 
     {{-- same globals as the default theme, because the copied auth pages use them --}}
     <input type="hidden" id="base_url" value="{{ env('APP_URL') }}" />
@@ -44,20 +44,27 @@
     @if ($is_shell)
         <div class="pm-shell">
             <aside class="pm-sidebar">
-                <a class="pm-brand" href="{{ url('project-manager') }}">{{ site_title() }}</a>
+                {{-- like the account switcher of the Stripe dashboard: a coloured square and the name --}}
+                <a class="pm-brand" href="{{ url('project-manager') }}">
+                    <span class="pm-brand-mark">{{ mb_strtoupper(mb_substr(site_title(), 0, 1)) }}</span>
+                    <span class="pm-brand-name">{{ site_title() }}</span>
+                </a>
 
                 @includeIf("ProjectManager::partials/sidebar")
             </aside>
 
             <div class="pm-content">
                 <header class="pm-topbar">
-                    <span id="pm-user-name" class="me-3"></span>
-                    <a href="{{ route('profile') }}" class="me-3">Profile</a>
-                    <a href="#" onclick="pm_logout(event)">Logout</a>
+                    <span id="pm-user-name" class="pm-topbar-name"></span>
+                    <a href="{{ route('profile') }}" class="pm-topbar-link">Profile</a>
+                    <a href="#" class="pm-topbar-link" onclick="pm_logout(event)">Logout</a>
+                    <span id="pm-user-avatar" class="pm-avatar"></span>
                 </header>
 
                 <main class="pm-main">
-                    @yield("main")
+                    <div class="pm-container">
+                        @yield("main")
+                    </div>
                 </main>
 
                 @include ("theme::layouts/footer")

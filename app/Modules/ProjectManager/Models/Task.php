@@ -25,7 +25,22 @@ class Task extends Model
     {
         return [
             "due_date" => "date:Y-m-d",
+            "completed_at" => "datetime",
         ];
+    }
+
+    // completed_at follows the status by itself, wherever the status is changed:
+    // a task that moves to "done" gets the time, a task that leaves "done" loses it
+    protected static function booted(): void
+    {
+        static::saving(function (Task $task) {
+            if ($task->exists && !$task->isDirty("status"))
+            {
+                return;
+            }
+
+            $task->completed_at = $task->status === "done" ? ($task->completed_at ?? now()) : null;
+        });
     }
 
     public function project(): BelongsTo
