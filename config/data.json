@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "Adnan Tech",
-    "tagline": "Custom software for businesses that run on it",
+    "tagline": "Custom software for businesses",
     "meta_description": "Adnan Tech builds web applications, APIs and business software with Laravel, Node.js and modern JavaScript. Reliable, maintainable and built around how your business works.",
     "language": "en",
     "logo": { "mark": "A", "text": "Adnan Tech", "image": "" }
