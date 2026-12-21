@@ -17,16 +17,20 @@
     @stack("head")
 </head>
 {{-- hidden until app.js has confirmed the visitor is an administrator ("da-verified") --}}
-<body class="da-admin">
+<body class="da-admin da-ui">
 
     @include ("theme::layouts/globals", ["page_type" => "admin"])
 
     <div class="da-admin-shell">
         <aside class="da-admin-sidebar">
+            {{-- like the account switcher of the Stripe dashboard: a coloured square and the name --}}
             <a class="da-admin-brand" href="{{ url('doctor-appointment/admin') }}">
-                <i class="fa-solid fa-user-doctor"></i>
-                <span>{{ $general["clinic_name"] }}</span>
-                <small>Admin panel</small>
+                <span class="da-admin-brand-mark">{{ mb_strtoupper(mb_substr($general["clinic_name"], 0, 1)) }}</span>
+
+                <span class="da-admin-brand-text">
+                    <span class="da-admin-brand-name">{{ $general["clinic_name"] }}</span>
+                    <small>Admin panel</small>
+                </span>
             </a>
 
             @include ("DoctorAppointment::partials/admin-sidebar")
@@ -34,13 +38,16 @@
 
         <div class="da-admin-content">
             <header class="da-admin-topbar">
-                <a href="{{ route('home') }}" target="_blank" class="me-3"><i class="fa-solid fa-arrow-up-right-from-square"></i> View website</a>
-                <span class="da-user-name me-3"></span>
-                <a href="#" onclick="da_logout(event)">Logout</a>
+                <a href="{{ route('home') }}" target="_blank" class="da-topbar-link"><i class="fa-solid fa-arrow-up-right-from-square"></i> View website</a>
+                <span class="da-user-name da-topbar-name"></span>
+                <a href="#" class="da-topbar-link" onclick="da_logout(event)">Logout</a>
+                <span class="da-avatar"></span>
             </header>
 
             <main class="da-admin-main">
-                @yield("main")
+                <div class="da-container">
+                    @yield("main")
+                </div>
             </main>
         </div>
     </div>

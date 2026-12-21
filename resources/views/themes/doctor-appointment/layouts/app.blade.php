@@ -17,7 +17,7 @@
 
     @stack("head")
 </head>
-<body class="da-public">
+<body class="da-public da-ui">
 
     @include ("theme::layouts/globals", ["page_type" => "public"])
 

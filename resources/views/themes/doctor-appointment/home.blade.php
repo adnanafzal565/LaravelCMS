@@ -16,8 +16,12 @@
     // wa.me wants the number as digits only
     $whatsapp_digits = preg_replace("/\D+/", "", $contact["whatsapp"]);
 
+    // the opening hours the doctor set in the admin panel (Schedule): empty until some hours are set
+    $hours_summary = \App\Modules\DoctorAppointment\Services\ScheduleService::weeklySummary();
+
     $has_contact = $contact["phone"] !== "" || $contact["email"] !== "" || $whatsapp_digits !== ""
-        || $contact["address"] !== "" || $contact["hours_note"] !== "" || $contact["map_embed_url"] !== "";
+        || $contact["address"] !== "" || $contact["hours_note"] !== "" || $contact["map_embed_url"] !== ""
+        || count($hours_summary) > 0;
 @endphp
 
 @section ("title", $seo["title"] !== "" ? $seo["title"] : $general["clinic_name"])
@@ -202,7 +206,18 @@
                             @endif
                         </ul>
 
-                        <a href="{{ url('doctor-appointment/book') }}" class="btn da-btn-primary mt-2">{{ $hero["button_text"] }}</a>
+                        @if (count($hours_summary) > 0)
+                            <table class="da-hours">
+                                @foreach ($hours_summary as $line)
+                                    <tr class="{{ $line['text'] === 'Closed' ? 'da-hours-closed' : '' }}">
+                                        <td>{{ $line["day"] }}</td>
+                                        <td>{{ $line["text"] }}</td>
+                                    </tr>
+                                @endforeach
+                            </table>
+                        @endif
+
+                        <a href="{{ url('doctor-appointment/book') }}" class="btn da-btn-primary mt-3">{{ $hero["button_text"] }}</a>
                     </div>
 
                     @if ($contact["map_embed_url"] !== "")

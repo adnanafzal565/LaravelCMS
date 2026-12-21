@@ -55,6 +55,12 @@ async function da_load_user() {
             element.innerText = response.user.name || "";
         });
 
+        // the round avatar of the admin top bar: the first letter of the name
+        document.querySelectorAll(".da-avatar").forEach(function (element) {
+            element.innerText = (response.user.name || "?").trim().charAt(0).toUpperCase();
+            element.title = response.user.name || "";
+        });
+
         // for non-React pages
         if (typeof on_user_fetch !== "undefined") {
             on_user_fetch();

@@ -1,8 +1,24 @@
+/* =====================================================================
+   Doctor Appointment theme, in the style of the Stripe dashboard:
+   white surfaces with thin borders on a pale blue-grey page, quiet tables,
+   soft status badges and one accent colour (indigo).
+   The Bootstrap overrides are scoped to body.da-ui, nothing leaks to other themes.
+   ===================================================================== */
+
 :root {
-    --da-primary: #0d9488;
-    --da-primary-dark: #0f766e;
-    --da-soft: #f0fdfa;
-    --da-text: #0f172a;
+    --da-sidebar-width: 244px;
+    --da-primary: #635bff;
+    --da-primary-hover: #5851ea;
+    --da-primary-soft: #f0eeff;
+    --da-text: #3c4257;
+    --da-heading: #1a1f36;
+    --da-muted: #697386;
+    --da-border: #e3e8ee;
+    --da-border-strong: #d5dbe1;
+    --da-bg: #f6f9fc;
+    --da-surface: #ffffff;
+    --da-shadow: 0 1px 1px rgba(26, 31, 54, .04), 0 2px 5px rgba(26, 31, 54, .04);
+    --da-radius: 8px;
 }
 
 /* ---- who is logged in: app.js puts a class on <body> ---- */
@@ -10,88 +26,250 @@ body:not(.da-is-user) .da-user-only { display: none !important; }
 body:not(.da-is-admin) .da-admin-only { display: none !important; }
 body.da-is-user .da-guest-only { display: none !important; }
 
-/* ================= the website ================= */
-body.da-public { color: var(--da-text); background: #fff; }
+/* ---------------------------------------------------------------- base */
+body.da-ui {
+    --bs-body-font-size: .875rem;
+    --bs-body-color: var(--da-text);
+    --bs-primary: #635bff;
+    --bs-primary-rgb: 99, 91, 255;
+    --bs-link-color: #635bff;
+    --bs-link-hover-color: #5851ea;
+
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Ubuntu, sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--da-text);
+    -webkit-font-smoothing: antialiased;
+}
+
+body.da-ui h1, body.da-ui h2, body.da-ui h3, body.da-ui h4,
+body.da-ui h5, body.da-ui h6 { color: var(--da-heading); font-weight: 600; letter-spacing: -.01em; }
+body.da-ui h3 { font-size: 24px; line-height: 32px; font-weight: 700; }
+body.da-ui h4 { font-size: 20px; line-height: 28px; }
+body.da-ui h5 { font-size: 16px; line-height: 24px; }
+body.da-ui h6 { font-size: 14px; line-height: 20px; }
+
+body.da-ui a { color: var(--da-primary); text-decoration: none; }
+body.da-ui a:hover { color: var(--da-primary-hover); }
+
+body.da-ui .text-muted { color: var(--da-muted) !important; }
+body.da-ui .small, body.da-ui small { font-size: 12px; }
+
+.da-accent-icon { color: var(--da-primary); margin-right: 4px; }
+
+/* ================================================================ the website */
+body.da-public { background: var(--da-surface); font-size: 15px; line-height: 24px; }
+body.da-public p { color: var(--da-text); }
 
 .da-page { min-height: 100vh; display: flex; flex-direction: column; }
 .da-page main { flex: 1; }
 
-.da-header { background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 50; }
-.da-brand { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: var(--da-primary-dark); }
-.da-brand-logo { height: 36px; width: auto; }
+.da-header { background: #fff; border-bottom: 1px solid var(--da-border); position: sticky; top: 0; z-index: 50; }
+.da-brand { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--da-heading) !important; }
+.da-brand i { color: var(--da-primary); }
+.da-brand-logo { height: 34px; width: auto; }
+.da-header .nav-link { color: var(--da-text) !important; font-weight: 500; }
+.da-header .nav-link:hover { color: var(--da-heading) !important; }
 
-.da-btn-primary { background: var(--da-primary); border-color: var(--da-primary); color: #fff; }
-.da-btn-primary:hover { background: var(--da-primary-dark); border-color: var(--da-primary-dark); color: #fff; }
+.da-btn-primary { background: var(--da-primary); border-color: var(--da-primary); color: #fff !important; }
+.da-btn-primary:hover { background: var(--da-primary-hover); border-color: var(--da-primary-hover); color: #fff !important; }
 
-.da-hero { background: linear-gradient(135deg, var(--da-soft), #ffffff); padding: 4.5rem 0; }
-.da-hero-heading { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; line-height: 1.15; }
-.da-hero-sub { font-size: 1.15rem; color: #475569; margin: 1.25rem 0 2rem; }
-.da-hero-image { max-width: 100%; max-height: 420px; border-radius: 1rem; box-shadow: 0 20px 40px rgba(15, 118, 110, .15); }
+.da-hero {
+    padding: 80px 0;
+    background:
+        radial-gradient(900px 340px at 85% -10%, #ece9ff 0%, rgba(236, 233, 255, 0) 70%),
+        linear-gradient(180deg, var(--da-bg) 0%, #fff 100%);
+}
+.da-hero-heading { font-size: clamp(2rem, 4.2vw, 3.1rem); font-weight: 700; line-height: 1.12; letter-spacing: -.025em; }
+.da-hero-sub { font-size: 1.15rem; line-height: 1.6; color: var(--da-muted) !important; margin: 20px 0 28px; }
+.da-hero-image { max-width: 100%; max-height: 420px; border-radius: 12px; border: 1px solid var(--da-border); box-shadow: 0 18px 40px rgba(26, 31, 54, .12); }
 .da-hero-placeholder, .da-doctor-placeholder {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 260px; height: 260px; border-radius: 50%;
-    background: var(--da-soft); color: var(--da-primary); font-size: 6rem;
+    width: 240px; height: 240px; border-radius: 50%;
+    background: var(--da-primary-soft); color: var(--da-primary); font-size: 5.5rem;
 }
 
-.da-section { padding: 4rem 0; }
-.da-section-alt { background: #f8fafc; }
+.da-section { padding: 64px 0; }
+.da-section-alt { background: var(--da-bg); border-top: 1px solid var(--da-border); border-bottom: 1px solid var(--da-border); }
 .da-narrow { max-width: 820px; }
-.da-title { font-weight: 700; margin-bottom: 1.5rem; }
-.da-intro { color: #475569; margin-top: -1rem; margin-bottom: 2rem; }
-.da-accent { color: var(--da-primary-dark); }
-.da-doctor-photo { width: 260px; height: 260px; object-fit: cover; border-radius: 50%; box-shadow: 0 10px 30px rgba(15, 23, 42, .15); }
+.da-title { font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; margin-bottom: 24px; }
+.da-intro { color: var(--da-muted) !important; margin-top: -12px; margin-bottom: 32px; }
+.da-accent { color: var(--da-primary); }
+.da-doctor-photo { width: 240px; height: 240px; object-fit: cover; border-radius: 50%; border: 1px solid var(--da-border); box-shadow: 0 10px 30px rgba(26, 31, 54, .12); }
 
-.da-chip { background: var(--da-soft); color: var(--da-primary-dark); border: 1px solid #99f6e4; border-radius: 999px; padding: .2rem .8rem; font-size: .9rem; }
+.da-chip { background: var(--da-primary-soft); color: #4338ca; border-radius: 6px; padding: 2px 10px; font-size: 13px; font-weight: 600; }
 
-.da-card { background: #fff; border: 1px solid #e2e8f0; border-radius: .9rem; padding: 1.5rem; }
+.da-card { background: #fff; border: 1px solid var(--da-border); border-radius: 12px; padding: 24px; box-shadow: var(--da-shadow); }
 .da-card-icon {
-    width: 48px; height: 48px; border-radius: .75rem; margin-bottom: 1rem;
+    width: 44px; height: 44px; border-radius: 10px; margin-bottom: 16px;
     display: inline-flex; align-items: center; justify-content: center;
-    background: var(--da-soft); color: var(--da-primary); font-size: 1.3rem;
+    background: var(--da-primary-soft); color: var(--da-primary); font-size: 1.15rem;
 }
 
-.da-contact-list li { margin-bottom: .75rem; }
-.da-contact-list i { width: 1.5rem; color: var(--da-primary); }
-.da-map { width: 100%; height: 320px; border: 0; border-radius: .9rem; }
+.da-contact-list li { margin-bottom: 12px; }
+.da-contact-list i { width: 24px; color: var(--da-primary); }
+.da-map { width: 100%; height: 320px; border: 1px solid var(--da-border); border-radius: 12px; }
 
-.da-footer { background: #0f172a; color: #cbd5e1; padding: 1.5rem 0; }
+/* the opening hours (from the schedule) */
+.da-hours { width: 100%; max-width: 360px; margin-top: 8px; border-collapse: collapse; }
+.da-hours td { padding: 6px 0; border-bottom: 1px solid var(--da-border); }
+.da-hours td:last-child { text-align: right; font-weight: 500; color: var(--da-heading); }
+.da-hours-closed td:last-child { color: var(--da-muted); font-weight: 400; }
+
+.da-footer { background: var(--da-bg); border-top: 1px solid var(--da-border); color: var(--da-muted); padding: 24px 0; }
+.da-footer strong { color: var(--da-heading); }
 
 .da-edit-fab {
-    position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 60;
-    background: #0f172a; color: #fff; padding: .6rem 1rem; border-radius: 999px;
-    text-decoration: none; box-shadow: 0 8px 20px rgba(15, 23, 42, .3);
+    position: fixed; right: 20px; bottom: 20px; z-index: 60;
+    background: var(--da-heading); color: #fff !important; padding: 8px 16px; border-radius: 999px;
+    font-weight: 600; box-shadow: 0 8px 20px rgba(26, 31, 54, .25);
 }
-.da-edit-fab:hover { background: var(--da-primary-dark); color: #fff; }
+.da-edit-fab:hover { background: #2a3050; }
 
-/* ================= the admin panel (its own look) ================= */
+/* the landing page's questions */
+body.da-ui .accordion-item { border-color: var(--da-border); }
+body.da-ui .accordion-button { font-weight: 600; color: var(--da-heading); }
+body.da-ui .accordion-button:not(.collapsed) { background: var(--da-primary-soft); color: var(--da-primary); box-shadow: none; }
+body.da-ui .accordion-button:focus { border-color: var(--da-primary); box-shadow: 0 0 0 3px rgba(99, 91, 255, .25); }
+
+/* ============================================================ the admin panel */
 /* nothing of the admin panel is shown until the visitor is known to be an administrator */
 body.da-admin:not(.da-verified) .da-admin-shell { visibility: hidden; }
 
-body.da-admin { background: #f1f5f9; }
+body.da-admin { background: var(--da-bg); }
 
 .da-admin-shell { display: flex; min-height: 100vh; }
 
-.da-admin-sidebar { width: 250px; flex-shrink: 0; background: #0f172a; padding: 1.25rem 1rem; }
+.da-admin-sidebar {
+    width: var(--da-sidebar-width); flex-shrink: 0;
+    background: var(--da-surface); border-right: 1px solid var(--da-border);
+    padding: 12px 12px 24px;
+}
 
-.da-admin-brand { display: block; color: #fff; text-decoration: none; margin-bottom: 1.5rem; line-height: 1.3; }
-.da-admin-brand i { color: #2dd4bf; font-size: 1.3rem; margin-right: .35rem; }
-.da-admin-brand span { font-weight: 700; }
-.da-admin-brand small { display: block; color: #64748b; text-transform: uppercase; letter-spacing: .08em; font-size: .7rem; margin-top: .15rem; }
+/* the account switcher look: a small coloured square and the clinic name */
+.da-admin-brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px; margin-bottom: 12px; border-radius: 6px;
+    color: var(--da-heading) !important;
+}
+.da-admin-brand:hover { background: var(--da-bg); }
+.da-admin-brand-mark {
+    width: 32px; height: 32px; flex-shrink: 0; border-radius: 6px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--da-primary); color: #fff; font-size: 15px; font-weight: 700;
+}
+.da-admin-brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.da-admin-brand-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.da-admin-brand small { color: var(--da-muted); font-size: 12px; }
 
-.da-admin-nav .nav-link { color: #cbd5e1; border-radius: 8px; padding: .5rem .75rem; }
-.da-admin-nav .nav-link i { width: 1.4rem; }
-.da-admin-nav .nav-link:hover { background: rgba(255, 255, 255, .07); color: #fff; }
-.da-admin-nav .nav-link.active { background: var(--da-primary); color: #fff; }
-.da-admin-nav-heading { color: #64748b; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; margin: 1.5rem .75rem .5rem; list-style: none; }
-.da-lock { font-size: .75rem; opacity: .7; margin-left: .25rem; }
+.da-admin-nav .nav-link {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 8px; margin-bottom: 2px; border-radius: 6px;
+    color: #4f566b; font-weight: 500;
+}
+.da-admin-nav .nav-link i { width: 18px; text-align: center; color: #8792a2; font-size: 14px; }
+.da-admin-nav .nav-link:hover { background: var(--da-bg); color: var(--da-heading); }
+.da-admin-nav .nav-link.active { background: var(--da-primary-soft); color: var(--da-primary); }
+.da-admin-nav .nav-link.active i { color: var(--da-primary); }
+.da-admin-nav-heading { list-style: none; margin: 20px 8px 6px; color: #8792a2; font-size: 12px; font-weight: 600; }
+.da-lock { margin-left: auto; font-size: 11px; opacity: .6; }
+.da-admin-nav .nav-link .da-lock { width: auto; color: inherit; }
 
 .da-admin-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.da-admin-topbar { background: #fff; border-bottom: 1px solid #e2e8f0; padding: .75rem 1.5rem; text-align: right; }
-.da-admin-topbar a { text-decoration: none; color: var(--da-primary-dark); }
-.da-admin-main { padding: 1.5rem; flex: 1; }
 
+.da-admin-topbar {
+    height: 56px; padding: 0 32px;
+    display: flex; align-items: center; justify-content: flex-end; gap: 16px;
+    background: var(--da-surface); border-bottom: 1px solid var(--da-border);
+}
+.da-topbar-link { color: var(--da-muted) !important; font-weight: 500; }
+.da-topbar-link:hover { color: var(--da-heading) !important; }
+.da-topbar-name { color: var(--da-muted); }
+.da-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--da-primary-soft); color: var(--da-primary); font-size: 12px; font-weight: 700;
+}
+
+.da-admin-main { padding: 32px; flex: 1; }
+.da-container { max-width: 1160px; margin: 0 auto; }
+
+.da-page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.da-page-header h3 { margin: 0; }
+
+/* schedule page */
+.da-day-row { display: flex; align-items: flex-start; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--da-border); }
+.da-day-row:last-of-type { border-bottom: 0; }
+.da-slot { display: inline-block; padding: 3px 10px; border: 1px solid var(--da-border-strong); border-radius: 6px; background: #fff; color: var(--da-heading); font-weight: 500; font-variant-numeric: tabular-nums; box-shadow: 0 1px 1px rgba(26, 31, 54, .06); }
+
+/* ============================================ Bootstrap, restyled (da-ui only) */
+body.da-ui .card { background: var(--da-surface); border: 1px solid var(--da-border); border-radius: var(--da-radius); box-shadow: var(--da-shadow); }
+body.da-ui .card-header { background: var(--da-surface); border-bottom: 1px solid var(--da-border); padding: 12px 16px; font-weight: 600; color: var(--da-heading); border-radius: var(--da-radius) var(--da-radius) 0 0; }
+body.da-ui .card-body { padding: 16px; }
+body.da-ui .bg-light { background-color: var(--da-bg) !important; }
+body.da-ui .border { border-color: var(--da-border) !important; }
+body.da-ui .rounded { border-radius: 6px !important; }
+
+body.da-ui .btn { font-size: 14px; font-weight: 600; line-height: 20px; padding: 5px 12px; border-radius: 6px; box-shadow: 0 1px 1px rgba(26, 31, 54, .08); }
+body.da-ui .btn-sm { font-size: 13px; padding: 3px 9px; }
+body.da-ui .btn-lg { font-size: 15px; padding: 9px 20px; }
+body.da-ui .btn:focus-visible { box-shadow: 0 0 0 3px rgba(99, 91, 255, .3); }
+body.da-ui .btn-primary { background: var(--da-primary); border-color: var(--da-primary); color: #fff; }
+body.da-ui .btn-primary:hover, body.da-ui .btn-primary:focus { background: var(--da-primary-hover); border-color: var(--da-primary-hover); color: #fff; }
+body.da-ui .btn-primary:disabled { background: var(--da-primary); border-color: var(--da-primary); opacity: .5; }
+body.da-ui .btn-outline-primary, body.da-ui .btn-outline-secondary { background: #fff; border-color: var(--da-border-strong); color: var(--da-text); }
+body.da-ui .btn-outline-primary:hover, body.da-ui .btn-outline-secondary:hover { background: var(--da-bg); border-color: #c1c9d2; color: var(--da-heading); }
+body.da-ui .btn-outline-danger { background: #fff; border-color: var(--da-border-strong); color: #c0123c; }
+body.da-ui .btn-outline-danger:hover { background: #fff5f7; border-color: #f4b6c3; color: #c0123c; }
+body.da-ui .btn-link { box-shadow: none; font-weight: 500; color: var(--da-primary); text-decoration: none; }
+body.da-ui .btn-link:hover { color: var(--da-primary-hover); text-decoration: underline; }
+body.da-ui .btn-link.text-danger { color: #c0123c !important; }
+
+body.da-ui .form-label { font-weight: 500; color: var(--da-heading); margin-bottom: 4px; }
+body.da-ui .form-control, body.da-ui .form-select, body.da-ui .input-group-text {
+    font-size: 14px; padding: 6px 10px; border: 1px solid var(--da-border-strong); border-radius: 6px; color: var(--da-heading);
+}
+body.da-ui .form-control, body.da-ui .form-select { box-shadow: 0 1px 1px rgba(26, 31, 54, .04); }
+body.da-ui .input-group-text { background: var(--da-bg); color: var(--da-muted); }
+body.da-ui .form-control-sm, body.da-ui .form-select-sm { padding: 3px 8px; font-size: 13px; }
+body.da-ui .form-control:focus, body.da-ui .form-select:focus { border-color: var(--da-primary); box-shadow: 0 0 0 3px rgba(99, 91, 255, .25); }
+body.da-ui .form-control::placeholder { color: #a3acb9; }
+body.da-ui .form-check-input:checked { background-color: var(--da-primary); border-color: var(--da-primary); }
+body.da-ui .form-check-input:focus { border-color: var(--da-primary); box-shadow: 0 0 0 3px rgba(99, 91, 255, .25); }
+body.da-ui .form-text { color: var(--da-muted); font-size: 12px; }
+
+body.da-ui .table { --bs-table-bg: transparent; --bs-table-hover-bg: #f6f9fc; color: var(--da-text); margin-bottom: 0; }
+body.da-ui .table > :not(caption) > * > * { padding: 10px 16px; border-bottom-color: var(--da-border); }
+body.da-ui .table-sm > :not(caption) > * > * { padding: 6px 12px; }
+body.da-ui .table thead th { background: #fbfcfe; color: var(--da-muted); font-size: 12px; font-weight: 600; border-bottom: 1px solid var(--da-border); white-space: nowrap; }
+body.da-ui .table tbody tr:last-child > * { border-bottom: 0; }
+
+body.da-ui .badge { font-size: 12px; font-weight: 600; line-height: 16px; padding: 2px 8px; border-radius: 6px; }
+body.da-ui .badge.bg-success   { background-color: #cbf4c9 !important; color: #0e6245 !important; }
+body.da-ui .badge.bg-primary   { background-color: #e4e2ff !important; color: #4338ca !important; }
+body.da-ui .badge.bg-secondary { background-color: #e3e8ee !important; color: #4f566b !important; }
+body.da-ui .badge.bg-info      { background-color: #d6ecff !important; color: #0055bc !important; }
+body.da-ui .badge.bg-warning   { background-color: #f8e5b9 !important; color: #983705 !important; }
+body.da-ui .badge.bg-danger    { background-color: #ffd7e0 !important; color: #b3093c !important; }
+body.da-ui .badge.bg-dark      { background-color: #3c4257 !important; color: #fff !important; }
+
+body.da-ui .nav-tabs { border-bottom: 1px solid var(--da-border); }
+body.da-ui .nav-tabs .nav-link { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 14px; margin-bottom: -1px; font-weight: 500; color: var(--da-muted); background: transparent; }
+body.da-ui .nav-tabs .nav-link:hover { color: var(--da-heading); }
+body.da-ui .nav-tabs .nav-link.active { color: var(--da-primary); border-bottom-color: var(--da-primary); background: transparent; }
+
+body.da-ui .alert { border-radius: var(--da-radius); }
+body.da-ui .text-success { color: #09825d !important; }
+body.da-ui .text-danger { color: #c0123c !important; }
+body.da-ui .dropdown-menu { border: 1px solid var(--da-border); border-radius: var(--da-radius); box-shadow: 0 6px 16px rgba(26, 31, 54, .12); font-size: 14px; }
+body.da-ui .dropdown-item:active { background: var(--da-primary); }
+
+/* --------------------------------------------------- small screens */
 @media (max-width: 768px) {
     .da-admin-shell { flex-direction: column; }
-    .da-admin-sidebar { width: 100%; }
-    .da-hero { padding: 3rem 0; }
+    .da-admin-sidebar { width: 100%; border-right: 0; border-bottom: 1px solid var(--da-border); }
+    .da-admin-topbar { padding: 0 16px; }
+    .da-admin-main { padding: 16px; }
+    .da-hero { padding: 48px 0; }
+    .da-day-row { flex-direction: column; gap: 8px; }
 }

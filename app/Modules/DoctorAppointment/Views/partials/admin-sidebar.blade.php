@@ -5,6 +5,7 @@
     $free_links = [
         "doctor-appointment/admin" => ["Dashboard", "fa-gauge"],
         "doctor-appointment/admin/landing" => ["Landing page", "fa-pager"],
+        "doctor-appointment/admin/schedule" => ["Schedule", "fa-calendar-days"],
     ];
 
     $premium_icons = [

@@ -8,6 +8,7 @@ use App\Modules\DoctorAppointment\Middleware\AdminOnly;
 use App\Modules\DoctorAppointment\Controllers\AdminController;
 use App\Modules\DoctorAppointment\Controllers\LandingAdminController;
 use App\Modules\DoctorAppointment\Controllers\LockedController;
+use App\Modules\DoctorAppointment\Controllers\ScheduleAdminController;
 
 // This site authenticates with Sanctum bearer tokens (not sessions):
 //   1. page routes are public GET "shells"; the browser loads the data afterwards, and the
@@ -22,6 +23,7 @@ Route::middleware(["web", ActiveTheme::class])
         // the module's own admin panel
         Route::get("/admin", [AdminController::class, "dashboard"]);
         Route::get("/admin/landing", [LandingAdminController::class, "index"]);
+        Route::get("/admin/schedule", [ScheduleAdminController::class, "index"]);
 
         // ---- Free pages go here (schedule, appointments, patients, records, prescriptions) ----
     });
@@ -35,7 +37,12 @@ Route::middleware([ActiveTheme::class, "auth:sanctum", UserAuth::class, AdminOnl
         Route::post("/landing/save", [LandingAdminController::class, "save"]);
         Route::post("/landing/image", [LandingAdminController::class, "image"]);
 
-        // ---- Free admin data routes go here ----
+        Route::post("/schedule/fetch", [ScheduleAdminController::class, "fetch"]);
+        Route::post("/schedule/hours", [ScheduleAdminController::class, "save_hours"]);
+        Route::post("/schedule/settings", [ScheduleAdminController::class, "save_settings"]);
+        Route::post("/schedule/days-off/store", [ScheduleAdminController::class, "store_day_off"]);
+        Route::post("/schedule/days-off/delete", [ScheduleAdminController::class, "delete_day_off"]);
+        Route::post("/schedule/preview", [ScheduleAdminController::class, "preview"]);
     });
 
 // ---- Premium ----
